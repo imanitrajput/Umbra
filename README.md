@@ -1,0 +1,32 @@
+<div align="center">
+
+# Umbra
+
+**Pure `#000000` AMOLED Night-Vision Desk Stand & Screen Saver for Android**
+
+Lightweight, native Kotlin & Jetpack Compose - built for pitch-black bedrooms and zero OLED glow.
+
+![Platform](https://img.shields.io/badge/Android-8.0%2B-black?style=flat-square&logo=android&logoColor=FF1744)
+![Language](https://img.shields.io/badge/Kotlin-Native-black?style=flat-square&logo=kotlin&logoColor=FF1744)
+![UI](https://img.shields.io/badge/Jetpack%20Compose-black?style=flat-square&logo=jetpackcompose&logoColor=FF1744)
+
+</div>
+
+---
+
+## Why Umbra?
+
+Most bedside clock apps glow gray in dark rooms and drain battery overnight. **Umbra** keeps unused pixels completely off (`#000000`), shifts to night-vision crimson or warm amber automatically when the room goes dark, and protects your OLED display through the night.
+
+---
+
+## Key Features
+
+- **4 Ambient Stand Modes:** Swipe between a customizable **2-Split Dashboard**, **Centered Room Clock**, **World Clock** (up to 3 cities), and **Ambient Photo Frame**.
+- **9 Native Clock Styles:** Digital, Stacked, Playful, Dot Matrix, Eclipse Dial, Swiss Analog, Orbital Analog, Eclipse Ring, and LED Segment - tap to cycle styles anytime.
+- **Google TV–Style Photo Frame:** Display selected photos, shuffle an entire local folder, or connect directly to your **local Immich server** with expressive organic frame masks.
+- **True Night-Vision Auto-Dimming:** Automatically switches to low-glare crimson or warm amber below `5 lux` and dims lower than the standard system brightness slider.
+- **Built-In Burn-In Protection:** Subtle pixel shifting, after-midnight outline numerals, and optional auto-sleep with tap or hand-wave wake.
+- **Bedside Desk Utilities:** Live **Now Playing** media controls, rounded natural-language alarm countdowns, Pomodoro & wind-down timer, charging telemetry with target-percentage chimes, **Quick Red Torch**, and Do Not Disturb sync.
+- **System Screen Saver & Dock Launch:** Works as an official Android Screen Saver or auto-launches when docked in landscape.
+- **Private & Lightweight:** Zero ads, zero analytics, all data stays on-device.

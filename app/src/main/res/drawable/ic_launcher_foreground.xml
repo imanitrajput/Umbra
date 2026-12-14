@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Subtle Deep Ambient Red Outer Glow Ring -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#33FF1744"
+        android:strokeWidth="5.5"
+        android:strokeLineCap="round"
+        android:pathData="M 33.5,56 A 20.5,20.5 0 0,0 74.5,56" />
+
+    <!-- Core Glowing Crimson Eclipse Crescent Arc -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#FF1744"
+        android:strokeWidth="3.2"
+        android:strokeLineCap="round"
+        android:pathData="M 34,56 A 20,20 0 0,0 74,56" />
+
+    <!-- Minimalist Hour Hand (Pointing to 10 o'clock) -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#D32F2F"
+        android:strokeWidth="2.5"
+        android:strokeLineCap="round"
+        android:pathData="M 54,53 L 45,46.5" />
+
+    <!-- Minimalist Minute Hand (Pointing to 2 o'clock) -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#FF1744"
+        android:strokeWidth="2.5"
+        android:strokeLineCap="round"
+        android:pathData="M 54,53 L 64.5,42.5" />
+
+    <!-- Center Pivot Dot -->
+    <path
+        android:fillColor="#FF5252"
+        android:pathData="M 54,53 m -2.2,0 a 2.2,2.2 0 1,0 4.4,0 a 2.2,2.2 0 1,0 -4.4,0" />
+
+    <!-- Minimal Desk Stand Base Bar -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#9A1B29"
+        android:strokeWidth="2.5"
+        android:strokeLineCap="round"
+        android:pathData="M 44,79.5 L 64,79.5" />
+</vector>

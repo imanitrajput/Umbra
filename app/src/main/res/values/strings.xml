@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Umbra</string>
+    <string name="dream_description">AMOLED night desk stand clock and screensaver</string>
+    <string name="dock_service_channel_name">Desk Stand Monitor</string>
+    <string name="dock_service_channel_desc">Monitors charging and landscape dock orientation for Umbra auto-launch</string>
+    <string name="dock_service_notification_title">Umbra Desk Stand Active</string>
+    <string name="dock_service_notification_text">Ready to launch in landscape when docked and charging</string>
+    <string name="notification_listener_label">Umbra Now Playing Bridge</string>
+</resources>
