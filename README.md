@@ -2,13 +2,14 @@
 
 # Umbra
 
-**Pure `#000000` AMOLED Night-Vision Desk Stand & Screen Saver for Android**
+**Pure AMOLED Night-Vision Desk Stand & Screen Saver for Android**
 
 Lightweight, native Kotlin & Jetpack Compose - built for pitch-black bedrooms and zero OLED glow.
 
 ![Platform](https://img.shields.io/badge/Android-8.0%2B-black?style=flat-square&logo=android&logoColor=FF1744)
 ![Language](https://img.shields.io/badge/Kotlin-Native-black?style=flat-square&logo=kotlin&logoColor=FF1744)
-![UI](https://img.shields.io/badge/Jetpack%20Compose-black?style=flat-square&logo=jetpackcompose&logoColor=FF1744)
+![Jetpack Compose](https://img.shields.io/badge/Jetpack%20Compose-black?style=flat-square&logo=jetpackcompose&logoColor=FF1744)
+![License](https://img.shields.io/badge/License-MIT-black?style=flat-square)
 
 </div>
 
@@ -30,3 +31,10 @@ Most bedside clock apps glow gray in dark rooms and drain battery overnight. **U
 - **Bedside Desk Utilities:** Live **Now Playing** media controls, rounded natural-language alarm countdowns, Pomodoro & wind-down timer, charging telemetry with target-percentage chimes, **Quick Red Torch**, and Do Not Disturb sync.
 - **System Screen Saver & Dock Launch:** Works as an official Android Screen Saver or auto-launches when docked in landscape.
 - **Private & Lightweight:** Zero ads, zero analytics, all data stays on-device.
+
+---
+
+## License
+
+Licensed under the [MIT License](LICENSE).
+
