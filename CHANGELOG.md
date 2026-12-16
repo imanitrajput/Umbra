@@ -1,0 +1,21 @@
+# Changelog
+
+All notable changes to **Umbra** are documented in this file.
+
+## [1.0.0-beta] — 2026-12-16
+
+### Added
+- **About Section & Beta Versioning:** Added an **About** section in Settings displaying `Umbra · v1.0.0-beta`, MIT license info, and a clickable **GitHub** link (`github.com/imanitrajput/Umbra`).
+- **Hide Photo Frame in Night Mode:** Added a toggle in Settings to automatically hide the Photo Frame page when ambient light drops below `5 lux` (`Night Mode`), restoring it when room lighting returns.
+- **Easy Screensaver & Stand Exit:** Added a bottom-edge swipe-up gesture across all pages and enabled the `EXIT` HUD button inside Android's `DreamService` screensaver mode.
+- **Git-Safe Release Signing:** Moved release keystore configuration to a git-ignored `keystore.properties` file.
+- **Scoped LAN Cleartext Policy:** Added `network_security_config.xml` (trusting system + user CAs) and restricted cleartext `http://` Immich connections strictly to loopback, RFC1918 LAN IPv4/local IPv6, and `.local` / `.lan` / `.home.arpa` hosts.
+
+### Changed
+- **Auto-Hiding Dashboard Slot Indicators:** Vertical slot dots on the 2-Split Dashboard now fade out after `2s` (matching the horizontal page indicators) to prevent static edge pixels on OLED screens.
+
+### Initial Beta Foundation
+- Pure `#000000` AMOLED canvas with Crimson (`#FF1744`) and Warm Amber (`#FF8F00`) night-vision themes and automatic `< 5 lux` dimming.
+- 4 horizontal modes: **2-Split Dashboard** (`60/40` with live Now Playing), **Centered Room Clock** (9 native Compose styles), **World Clock** (up to 3 cities + full IANA search), and **Ambient Photo Frame** (Photo Picker, SAF Folder Shuffle, local Immich server with 32 MB LRU cache, and Google TV–inspired MD3 Expressive masks).
+- OLED burn-in protections (60s elliptical pixel shift, after-midnight outline numerals, optional opacity breathing, and auto-sleep with tap/motion/proximity wake).
+- Native Android `DreamService` screensaver, charging + landscape dock auto-launch, Do Not Disturb sync, Quick Red Torch, Pomodoro/Wind-Down timer, and MIT license.
