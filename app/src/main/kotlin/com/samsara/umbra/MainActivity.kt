@@ -5,6 +5,7 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
+import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
@@ -117,10 +118,13 @@ class MainActivity : ComponentActivity() {
             DockMonitorService.syncServiceState(this, true)
         }
 
+        val resolvedVersion = readAppVersionName()
+
         setContent {
             UmbraStandScreen(
                 controller = controller,
                 capabilities = capabilities,
+                appVersion = resolvedVersion,
                 isDreamMode = false,
                 onRequestOverlayPermission = {
                     val intent = Intent(
@@ -167,6 +171,13 @@ class MainActivity : ComponentActivity() {
                 },
                 onOpenDreamSettings = {
                     runCatching { startActivity(Intent(Settings.ACTION_DREAM_SETTINGS)) }
+                },
+                onOpenGithub = {
+                    runCatching {
+                        startActivity(
+                            Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/imanitrajput/Umbra"))
+                        )
+                    }
                 },
                 onSyncDockService = { enabled ->
                     DockMonitorService.syncServiceState(this, enabled)
@@ -227,6 +238,16 @@ class MainActivity : ComponentActivity() {
             WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
         insetsController.hide(WindowInsetsCompat.Type.systemBars())
     }
+
+    private fun readAppVersionName(): String = runCatching {
+        val info = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            packageManager.getPackageInfo(packageName, PackageManager.PackageInfoFlags.of(0))
+        } else {
+            @Suppress("DEPRECATION")
+            packageManager.getPackageInfo(packageName, 0)
+        }
+        info.versionName?.takeIf { it.isNotBlank() } ?: "1.0.0-beta"
+    }.getOrDefault("1.0.0-beta")
 
     private fun refreshCapabilities() {
         capabilities = PermissionCapabilities(

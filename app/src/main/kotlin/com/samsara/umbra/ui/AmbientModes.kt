@@ -84,6 +84,28 @@ fun DualWidgetDashboardMode(
     val colors = LocalUmbraColors.current
     val leftPager = rememberPagerState(pageCount = { 3 })
     val rightPager = rememberPagerState(pageCount = { 5 })
+    var showLeftDots by remember { mutableStateOf(false) }
+    var showRightDots by remember { mutableStateOf(false) }
+
+    LaunchedEffect(leftPager.currentPage, leftPager.isScrollInProgress) {
+        if (leftPager.isScrollInProgress) {
+            showLeftDots = true
+        } else {
+            showLeftDots = true
+            delay(2_000L)
+            showLeftDots = false
+        }
+    }
+
+    LaunchedEffect(rightPager.currentPage, rightPager.isScrollInProgress) {
+        if (rightPager.isScrollInProgress) {
+            showRightDots = true
+        } else {
+            showRightDots = true
+            delay(2_000L)
+            showRightDots = false
+        }
+    }
 
     LaunchedEffect(uiState.nowPlaying.isPlaying) {
         if (uiState.nowPlaying.isPlaying && rightPager.currentPage != 1) {
@@ -139,13 +161,22 @@ fun DualWidgetDashboardMode(
                     )
                 }
             }
-            VerticalSlotDots(
-                pageCount = 3,
-                currentPage = leftPager.currentPage,
+            Box(
                 modifier = Modifier
                     .align(Alignment.CenterStart)
                     .padding(start = 2.dp)
-            )
+            ) {
+                androidx.compose.animation.AnimatedVisibility(
+                    visible = showLeftDots || uiState.isHudVisible,
+                    enter = fadeIn(),
+                    exit = fadeOut()
+                ) {
+                    VerticalSlotDots(
+                        pageCount = 3,
+                        currentPage = leftPager.currentPage
+                    )
+                }
+            }
         }
 
         Box(
@@ -197,13 +228,22 @@ fun DualWidgetDashboardMode(
                     )
                 }
             }
-            VerticalSlotDots(
-                pageCount = 5,
-                currentPage = rightPager.currentPage,
+            Box(
                 modifier = Modifier
                     .align(Alignment.CenterEnd)
                     .padding(end = 2.dp)
-            )
+            ) {
+                androidx.compose.animation.AnimatedVisibility(
+                    visible = showRightDots || uiState.isHudVisible,
+                    enter = fadeIn(),
+                    exit = fadeOut()
+                ) {
+                    VerticalSlotDots(
+                        pageCount = 5,
+                        currentPage = rightPager.currentPage
+                    )
+                }
+            }
         }
     }
 }

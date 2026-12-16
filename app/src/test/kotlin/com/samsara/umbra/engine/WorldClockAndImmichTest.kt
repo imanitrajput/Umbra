@@ -103,4 +103,17 @@ class WorldClockAndImmichTest {
             tempDir.deleteRecursively()
         }
     }
+
+    @Test
+    fun `immich cleartext http is restricted to local LAN and loopback hosts`() {
+        assertEquals(null, ImmichClient.validateEndpointUrl("http://192.168.1.50:2283"))
+        assertEquals(null, ImmichClient.validateEndpointUrl("http://10.0.0.25:2283"))
+        assertEquals(null, ImmichClient.validateEndpointUrl("http://172.20.1.8:2283"))
+        assertEquals(null, ImmichClient.validateEndpointUrl("http://immich.local:2283"))
+        assertEquals(null, ImmichClient.validateEndpointUrl("http://localhost:2283"))
+        assertEquals(null, ImmichClient.validateEndpointUrl("https://photos.example.com"))
+
+        val publicHttpError = ImmichClient.validateEndpointUrl("http://photos.example.com")
+        assertEquals("Public Immich servers must use https://", publicHttpError)
+    }
 }

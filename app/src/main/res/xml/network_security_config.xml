@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<network-security-config>
+    <!--
+        Android's XML <domain> tag does not support RFC1918 IP subnet wildcards (e.g. 192.168.*).
+        Public cleartext HTTP is blocked in ImmichClient.isPermittedLanCleartextHost(); WeatherProvider
+        uses HTTPS exclusively. User CAs are trusted so self-signed HTTPS LAN Immich servers work.
+    -->
+    <base-config cleartextTrafficPermitted="true">
+        <trust-anchors>
+            <certificates src="system" />
+            <certificates src="user" />
+        </trust-anchors>
+    </base-config>
+</network-security-config>

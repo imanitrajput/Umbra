@@ -7,12 +7,14 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -43,6 +45,7 @@ import com.samsara.umbra.ui.theme.UmbraThemeTokens
 fun UmbraStandScreen(
     controller: UmbraStandController,
     capabilities: PermissionCapabilities,
+    appVersion: String = "1.0.0-beta",
     isDreamMode: Boolean = false,
     onRequestOverlayPermission: () -> Unit = {},
     onRequestWriteSettings: () -> Unit = {},
@@ -53,6 +56,7 @@ fun UmbraStandScreen(
     onPickPhotos: () -> Unit = {},
     onPickFolder: () -> Unit = {},
     onOpenDreamSettings: () -> Unit = {},
+    onOpenGithub: () -> Unit = {},
     onSyncDockService: (Boolean) -> Unit = {},
     onExitStand: () -> Unit = {}
 ) {
@@ -62,9 +66,14 @@ fun UmbraStandScreen(
     var hasShownStyleCue by remember { mutableStateOf(false) }
     var showPageDots by remember { mutableStateOf(true) }
 
-    val pagerState = rememberPagerState(initialPage = 0, pageCount = { 4 })
+    val showPhotoFramePage = !(uiState.settings.hidePhotoFrameInNightMode && uiState.isNightMode)
+    val pageCount = if (showPhotoFramePage) 4 else 3
+    val pagerState = rememberPagerState(initialPage = 0, pageCount = { pageCount })
 
-    LaunchedEffect(pagerState.currentPage) {
+    LaunchedEffect(pagerState.currentPage, pageCount) {
+        if (pagerState.currentPage >= pageCount) {
+            pagerState.scrollToPage(pageCount - 1)
+        }
         showPageDots = true
         kotlinx.coroutines.delay(2_200L)
         showPageDots = false
@@ -166,7 +175,7 @@ fun UmbraStandScreen(
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        repeat(4) { idx ->
+                        repeat(pageCount) { idx ->
                             val active = idx == pagerState.currentPage
                             Box(
                                 modifier = Modifier
@@ -268,24 +277,43 @@ fun UmbraStandScreen(
                                         UmbraIcons.SettingsGear(color = colors.primary, size = 17.dp)
                                     }
                                 }
+                            }
 
-                                UmbraSurface(
-                                    shape = RoundedCornerShape(50),
-                                    color = SurfaceAmoledBlack,
-                                    border = BorderStroke(1.dp, colors.outline),
-                                    modifier = Modifier.clickable(onClick = onExitStand)
-                                ) {
-                                    UmbraText(
-                                        text = "EXIT",
-                                        style = typo.labelMedium,
-                                        color = colors.muted,
-                                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp)
-                                    )
-                                }
+                            UmbraSurface(
+                                shape = RoundedCornerShape(50),
+                                color = SurfaceAmoledBlack,
+                                border = BorderStroke(1.dp, colors.outline),
+                                modifier = Modifier.clickable(onClick = onExitStand)
+                            ) {
+                                UmbraText(
+                                    text = "EXIT",
+                                    style = typo.labelMedium,
+                                    color = colors.muted,
+                                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp)
+                                )
                             }
                         }
                     }
                 }
+                // Dedicated bottom-edge swipe-up zone for effortless exit (even in DreamService)
+                Box(
+                    modifier = Modifier
+                        .align(Alignment.BottomCenter)
+                        .fillMaxWidth(0.75f)
+                        .height(34.dp)
+                        .pointerInput(onExitStand) {
+                            var totalDragY = 0f
+                            detectVerticalDragGestures(
+                                onDragStart = { totalDragY = 0f },
+                                onVerticalDrag = { _, dragAmount ->
+                                    totalDragY += dragAmount
+                                    if (totalDragY < -42f) {
+                                        onExitStand()
+                                    }
+                                }
+                            )
+                        }
+                )
             }
 
             if (uiState.isTorchActive) {
@@ -300,6 +328,7 @@ fun UmbraStandScreen(
                 UmbraSettingsSheet(
                     settings = uiState.settings,
                     ambientLux = uiState.sensor.ambientLux,
+                    appVersion = appVersion,
                     capabilities = capabilities,
                     immichStatus = immichStatus,
                     onDismiss = { showSettings = false },
@@ -314,6 +343,7 @@ fun UmbraStandScreen(
                     onPickPhotos = onPickPhotos,
                     onPickFolder = onPickFolder,
                     onOpenDreamSettings = onOpenDreamSettings,
+                    onOpenGithub = onOpenGithub,
                     onSyncDockService = onSyncDockService
                 )
             }

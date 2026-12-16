@@ -47,6 +47,7 @@ data class PermissionCapabilities(
 fun UmbraSettingsSheet(
     settings: UmbraSettings,
     ambientLux: Float?,
+    appVersion: String,
     capabilities: PermissionCapabilities,
     immichStatus: ImmichConnectionStatus?,
     onDismiss: () -> Unit,
@@ -61,6 +62,7 @@ fun UmbraSettingsSheet(
     onPickPhotos: () -> Unit,
     onPickFolder: () -> Unit,
     onOpenDreamSettings: () -> Unit,
+    onOpenGithub: () -> Unit,
     onSyncDockService: (Boolean) -> Unit
 ) {
     val colors = LocalUmbraColors.current
@@ -323,6 +325,15 @@ fun UmbraSettingsSheet(
                     subtitle = "Randomizes playback across selected photos, folder, or Immich",
                     checked = settings.shufflePhotos,
                     onCheckedChange = { v -> onUpdateSettings { it.copy(shufflePhotos = v) } }
+                )
+            }
+
+            item {
+                ToggleRow(
+                    title = "Hide Photo Frame in Night Mode",
+                    subtitle = "Hides the photo frame page below 5 lux for pitch-black rooms",
+                    checked = settings.hidePhotoFrameInNightMode,
+                    onCheckedChange = { v -> onUpdateSettings { it.copy(hidePhotoFrameInNightMode = v) } }
                 )
             }
 
@@ -636,6 +647,33 @@ fun UmbraSettingsSheet(
                     actionLabel = "ENABLE WEATHER",
                     onAction = onRequestLocationPermission
                 )
+            }
+
+            item { SectionHeader("ABOUT") }
+
+            item {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable(onClick = onOpenGithub)
+                        .padding(vertical = 4.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Column(modifier = Modifier.weight(1f).padding(end = 12.dp)) {
+                        UmbraText(
+                            text = "Umbra · v$appVersion",
+                            style = typo.titleMedium,
+                            color = colors.primary
+                        )
+                        UmbraText(
+                            text = "MIT Open Source · github.com/imanitrajput/Umbra",
+                            style = typo.bodyMedium,
+                            color = colors.muted
+                        )
+                    }
+                    ActionChip(label = "GITHUB", onClick = onOpenGithub)
+                }
             }
 
             item { Spacer(Modifier.height(28.dp)) }

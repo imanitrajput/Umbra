@@ -66,6 +66,7 @@ data class UmbraSettings(
     val photoSourceMode: PhotoSourceMode = PhotoSourceMode.LOCAL_PHOTOS,
     val photoMaskStyle: PhotoMaskStyle = PhotoMaskStyle.AUTO_CYCLE,
     val shufflePhotos: Boolean = true,
+    val hidePhotoFrameInNightMode: Boolean = false,
     val photoUriStrings: List<String> = emptyList(),
     val photoFolderUri: String? = null,
     val immichServerUrl: String = "",
@@ -138,6 +139,7 @@ class UmbraPreferences(context: Context) {
                 PhotoMaskStyle.AUTO_CYCLE
             ),
             shufflePhotos = prefs.getBoolean(KEY_SHUFFLE_PHOTOS, true),
+            hidePhotoFrameInNightMode = prefs.getBoolean(KEY_HIDE_PHOTO_NIGHT, false),
             photoUriStrings = uriList,
             photoFolderUri = prefs.getString(KEY_PHOTO_FOLDER_URI, null)?.takeIf { it.isNotBlank() },
             immichServerUrl = prefs.getString(KEY_IMMICH_URL, "") ?: "",
@@ -183,6 +185,7 @@ class UmbraPreferences(context: Context) {
             .putString(KEY_PHOTO_SOURCE_MODE, s.photoSourceMode.name)
             .putString(KEY_PHOTO_MASK_STYLE, s.photoMaskStyle.name)
             .putBoolean(KEY_SHUFFLE_PHOTOS, s.shufflePhotos)
+            .putBoolean(KEY_HIDE_PHOTO_NIGHT, s.hidePhotoFrameInNightMode)
             .putString(KEY_PHOTO_URIS, s.photoUriStrings.joinToString("\n"))
             .putString(KEY_PHOTO_FOLDER_URI, s.photoFolderUri ?: "")
             .putString(KEY_IMMICH_URL, s.immichServerUrl)
@@ -237,6 +240,7 @@ class UmbraPreferences(context: Context) {
         private const val KEY_PHOTO_SOURCE_MODE = "photo_source_mode"
         private const val KEY_PHOTO_MASK_STYLE = "photo_mask_style"
         private const val KEY_SHUFFLE_PHOTOS = "shuffle_photos"
+        private const val KEY_HIDE_PHOTO_NIGHT = "hide_photo_night"
         private const val KEY_PHOTO_URIS = "photo_uris"
         private const val KEY_PHOTO_FOLDER_URI = "photo_folder_uri"
         private const val KEY_IMMICH_URL = "immich_url"

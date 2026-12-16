@@ -11,6 +11,7 @@ import org.json.JSONObject
 import java.io.ByteArrayOutputStream
 import java.io.File
 import java.net.HttpURLConnection
+import java.net.URI
 import java.net.URL
 
 data class ImmichAlbum(
@@ -37,6 +38,9 @@ class ImmichClient(
         val baseUrl = normalizeServerUrl(rawServerUrl)
         if (baseUrl.isBlank()) {
             return@withContext ImmichConnectionStatus(false, "Enter server URL (e.g. http://192.168.1.50:2283)")
+        }
+        validateEndpointUrl(baseUrl)?.let { errorMsg ->
+            return@withContext ImmichConnectionStatus(false, errorMsg)
         }
         if (apiKey.isBlank()) {
             return@withContext ImmichConnectionStatus(false, "Enter an Immich API key")
@@ -69,7 +73,9 @@ class ImmichClient(
         albumId: String?
     ): List<String> = withContext(Dispatchers.IO) {
         val baseUrl = normalizeServerUrl(rawServerUrl)
-        if (baseUrl.isBlank() || apiKey.isBlank()) return@withContext emptyList()
+        if (baseUrl.isBlank() || apiKey.isBlank() || validateEndpointUrl(baseUrl) != null) {
+            return@withContext emptyList()
+        }
 
         if (!albumId.isNullOrBlank()) {
             return@withContext runCatching {
@@ -123,7 +129,9 @@ class ImmichClient(
         }
 
         val baseUrl = normalizeServerUrl(rawServerUrl)
-        if (baseUrl.isBlank() || apiKey.isBlank()) return@withContext null
+        if (baseUrl.isBlank() || apiKey.isBlank() || validateEndpointUrl(baseUrl) != null) {
+            return@withContext null
+        }
 
         val url = "$baseUrl/api/assets/$assetId/thumbnail?size=preview"
         val conn = (URL(url).openConnection() as HttpURLConnection).apply {
@@ -239,6 +247,54 @@ class ImmichClient(
             } else {
                 "http://$trimmed"
             }
+        }
+
+        /**
+         * Restricts cleartext HTTP strictly to loopback, RFC1918 LAN IPv4/local IPv6,
+         * and local LAN/mDNS hostnames. Public hosts must use HTTPS.
+         */
+        fun validateEndpointUrl(normalizedUrl: String): String? {
+            val uri = runCatching { URI(normalizedUrl) }.getOrNull()
+                ?: return "Invalid Immich server URL"
+            val scheme = uri.scheme?.lowercase()
+            if (scheme != "http" && scheme != "https") {
+                return "Server URL must start with http:// or https://"
+            }
+            val host = uri.host?.lowercase()?.trim('[', ']')
+                ?: return "Invalid Immich server host"
+            if (scheme == "http" && !isPermittedLanCleartextHost(host)) {
+                return "Public Immich servers must use https://"
+            }
+            return null
+        }
+
+        fun isPermittedLanCleartextHost(host: String): Boolean {
+            if (host == "localhost" ||
+                host == "127.0.0.1" ||
+                host == "::1" ||
+                host.endsWith(".local") ||
+                host.endsWith(".lan") ||
+                host.endsWith(".home.arpa") ||
+                !host.contains('.')
+            ) {
+                return true
+            }
+
+            // RFC1918 IPv4: 10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, 169.254.0.0/16
+            val parts = host.split('.')
+            if (parts.size == 4) {
+                val octets = parts.map { it.toIntOrNull() ?: return false }
+                if (octets.any { it !in 0..255 }) return false
+                val (a, b) = octets[0] to octets[1]
+                return a == 10 ||
+                    (a == 172 && b in 16..31) ||
+                    (a == 192 && b == 168) ||
+                    (a == 169 && b == 254) ||
+                    a == 127
+            }
+
+            // IPv6 Unique Local (fc00::/7) or Link-Local (fe80::/10)
+            return host.startsWith("fc") || host.startsWith("fd") || host.startsWith("fe80:")
         }
 
         fun parseAlbumsJson(rawJson: String): List<ImmichAlbum> {
