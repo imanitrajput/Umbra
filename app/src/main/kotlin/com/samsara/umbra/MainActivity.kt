@@ -5,11 +5,8 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
-import android.content.pm.PackageManager
-import android.net.Uri
 import android.os.Build
 import android.os.Bundle
-import android.provider.Settings
 import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -26,6 +23,7 @@ import androidx.core.view.WindowInsetsControllerCompat
 import com.samsara.umbra.data.PhotoSourceMode
 import com.samsara.umbra.system.DockMonitorService
 import com.samsara.umbra.system.DockStateReceiver
+import com.samsara.umbra.system.UmbraSystemLaunchers
 import com.samsara.umbra.ui.PermissionCapabilities
 import com.samsara.umbra.ui.UmbraStandController
 import com.samsara.umbra.ui.UmbraStandScreen
@@ -118,7 +116,7 @@ class MainActivity : ComponentActivity() {
             DockMonitorService.syncServiceState(this, true)
         }
 
-        val resolvedVersion = readAppVersionName()
+        val resolvedVersion = UmbraSystemLaunchers.readAppVersionName(this)
 
         setContent {
             UmbraStandScreen(
@@ -126,30 +124,10 @@ class MainActivity : ComponentActivity() {
                 capabilities = capabilities,
                 appVersion = resolvedVersion,
                 isDreamMode = false,
-                onRequestOverlayPermission = {
-                    val intent = Intent(
-                        Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
-                        Uri.parse("package:$packageName")
-                    )
-                    runCatching { startActivity(intent) }
-                },
-                onRequestWriteSettings = {
-                    val intent = Intent(
-                        Settings.ACTION_MANAGE_WRITE_SETTINGS,
-                        Uri.parse("package:$packageName")
-                    )
-                    runCatching { startActivity(intent) }
-                },
-                onRequestDndAccess = {
-                    runCatching {
-                        startActivity(Intent(Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS))
-                    }
-                },
-                onRequestMediaAccess = {
-                    runCatching {
-                        startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
-                    }
-                },
+                onRequestOverlayPermission = { UmbraSystemLaunchers.openOverlayPermission(this) },
+                onRequestWriteSettings = { UmbraSystemLaunchers.openWriteSettings(this) },
+                onRequestDndAccess = { UmbraSystemLaunchers.openDndAccess(this) },
+                onRequestMediaAccess = { UmbraSystemLaunchers.openNotificationListenerSettings(this) },
                 onRequestCalendarPermission = {
                     calendarPermissionLauncher.launch(Manifest.permission.READ_CALENDAR)
                 },
@@ -169,16 +147,8 @@ class MainActivity : ComponentActivity() {
                 onPickFolder = {
                     folderPickerLauncher.launch(null)
                 },
-                onOpenDreamSettings = {
-                    runCatching { startActivity(Intent(Settings.ACTION_DREAM_SETTINGS)) }
-                },
-                onOpenGithub = {
-                    runCatching {
-                        startActivity(
-                            Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/imanitrajput/Umbra"))
-                        )
-                    }
-                },
+                onOpenDreamSettings = { UmbraSystemLaunchers.openDreamSettings(this) },
+                onOpenGithub = { UmbraSystemLaunchers.openGithubPage(this) },
                 onSyncDockService = { enabled ->
                     DockMonitorService.syncServiceState(this, enabled)
                 },
@@ -239,25 +209,8 @@ class MainActivity : ComponentActivity() {
         insetsController.hide(WindowInsetsCompat.Type.systemBars())
     }
 
-    private fun readAppVersionName(): String = runCatching {
-        val info = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            packageManager.getPackageInfo(packageName, PackageManager.PackageInfoFlags.of(0))
-        } else {
-            @Suppress("DEPRECATION")
-            packageManager.getPackageInfo(packageName, 0)
-        }
-        info.versionName?.takeIf { it.isNotBlank() } ?: "1.0.0-beta"
-    }.getOrDefault("1.0.0-beta")
-
     private fun refreshCapabilities() {
-        capabilities = PermissionCapabilities(
-            canDrawOverlays = Settings.canDrawOverlays(this),
-            canWriteSettings = controller.brightnessController.canWriteSystemSettings(),
-            hasDndAccess = controller.dndController.hasPolicyAccess(),
-            hasMediaAccess = controller.mediaBridge.hasNotificationListenerAccess(),
-            hasCalendarAccess = controller.alarmCalendarProvider.hasCalendarPermission(),
-            hasLocationAccess = controller.weatherProvider.hasLocationPermission()
-        )
+        capabilities = UmbraSystemLaunchers.readCapabilities(this, controller)
     }
 
     private fun registerUndockReceiver() {

@@ -5,6 +5,7 @@ All notable changes to **Umbra** are documented in this file.
 ## [1.0.0-beta] — 2026-12-16
 
 ### Added
+- **Screen Saver Settings Entry (`DreamSettingsActivity`):** Tapping the Settings gear next to Umbra inside **Android Settings → Display → Screen saver** now opens Umbra's settings sheet directly (in portrait/auto-rotate) instead of launching the clock screen.
 - **About Section & Beta Versioning:** Added an **About** section in Settings displaying `Umbra · v1.0.0-beta`, MIT license info, and a clickable **GitHub** link (`github.com/imanitrajput/Umbra`).
 - **Hide Photo Frame in Night Mode:** Added a toggle in Settings to automatically hide the Photo Frame page when ambient light drops below `5 lux` (`Night Mode`), restoring it when room lighting returns.
 - **Easy Screensaver & Stand Exit:** Added a bottom-edge swipe-up gesture across all pages and enabled the `EXIT` HUD button inside Android's `DreamService` screensaver mode.
