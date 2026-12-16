@@ -33,8 +33,8 @@ object UmbraSystemLaunchers {
             @Suppress("DEPRECATION")
             context.packageManager.getPackageInfo(context.packageName, 0)
         }
-        info.versionName?.takeIf { it.isNotBlank() } ?: "1.0.0-beta"
-    }.getOrDefault("1.0.0-beta")
+        info.versionName?.takeIf { it.isNotBlank() } ?: "1.0.1-beta"
+    }.getOrDefault("1.0.1-beta")
 
     fun openOverlayPermission(context: Context) {
         val intent = Intent(

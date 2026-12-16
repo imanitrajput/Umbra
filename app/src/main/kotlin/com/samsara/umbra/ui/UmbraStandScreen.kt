@@ -45,7 +45,7 @@ import com.samsara.umbra.ui.theme.UmbraThemeTokens
 fun UmbraStandScreen(
     controller: UmbraStandController,
     capabilities: PermissionCapabilities,
-    appVersion: String = "1.0.0-beta",
+    appVersion: String = "1.0.1-beta",
     isDreamMode: Boolean = false,
     onRequestOverlayPermission: () -> Unit = {},
     onRequestWriteSettings: () -> Unit = {},
