@@ -47,6 +47,7 @@ fun UmbraStandScreen(
     capabilities: PermissionCapabilities,
     appVersion: String = "1.0.1-beta",
     isDreamMode: Boolean = false,
+    onOpenExternalSettings: (() -> Unit)? = null,
     onRequestOverlayPermission: () -> Unit = {},
     onRequestWriteSettings: () -> Unit = {},
     onRequestDndAccess: () -> Unit = {},
@@ -77,6 +78,14 @@ fun UmbraStandScreen(
         showPageDots = true
         kotlinx.coroutines.delay(2_200L)
         showPageDots = false
+    }
+
+    val openSettings = {
+        if (isDreamMode && onOpenExternalSettings != null) {
+            onOpenExternalSettings()
+        } else {
+            showSettings = true
+        }
     }
 
     val cycleClockStyle = {
@@ -144,12 +153,12 @@ fun UmbraStandScreen(
                             hasShownStyleCue = hasShownStyleCue,
                             onMarkStyleCueShown = { hasShownStyleCue = true },
                             onCycleStyle = cycleClockStyle,
-                            onOpenSettings = { if (!isDreamMode) showSettings = true }
+                            onOpenSettings = openSettings
                         )
 
                         2 -> WorldClockAmbientMode(
                             uiState = uiState,
-                            onOpenSettings = { if (!isDreamMode) showSettings = true }
+                            onOpenSettings = openSettings
                         )
 
                         else -> PhotoFrameAmbientMode(
@@ -157,7 +166,7 @@ fun UmbraStandScreen(
                             photoRepository = controller.photoRepository,
                             onPickPhotos = onPickPhotos,
                             onPickFolder = onPickFolder,
-                            onOpenSettings = { if (!isDreamMode) showSettings = true },
+                            onOpenSettings = openSettings,
                             onToggleHud = controller::toggleHud
                         )
                     }
@@ -261,21 +270,19 @@ fun UmbraStandScreen(
                                 }
                             }
 
-                            if (!isDreamMode) {
-                                UmbraSurface(
-                                    shape = CircleShape,
-                                    color = SurfaceAmoledBlack,
-                                    border = BorderStroke(1.dp, colors.outline),
-                                    modifier = Modifier
-                                        .size(34.dp)
-                                        .clickable {
-                                            showSettings = true
-                                            controller.onUserInteraction()
-                                        }
-                                ) {
-                                    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                                        UmbraIcons.SettingsGear(color = colors.primary, size = 17.dp)
+                            UmbraSurface(
+                                shape = CircleShape,
+                                color = SurfaceAmoledBlack,
+                                border = BorderStroke(1.dp, colors.outline),
+                                modifier = Modifier
+                                    .size(34.dp)
+                                    .clickable {
+                                        controller.onUserInteraction()
+                                        openSettings()
                                     }
+                            ) {
+                                Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                                    UmbraIcons.SettingsGear(color = colors.primary, size = 17.dp)
                                 }
                             }
 

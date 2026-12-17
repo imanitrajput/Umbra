@@ -1,5 +1,6 @@
 package com.samsara.umbra.system
 
+import android.content.Intent
 import android.service.dreams.DreamService
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.ViewCompositionStrategy
@@ -14,7 +15,7 @@ import androidx.savedstate.SavedStateRegistry
 import androidx.savedstate.SavedStateRegistryController
 import androidx.savedstate.SavedStateRegistryOwner
 import androidx.savedstate.setViewTreeSavedStateRegistryOwner
-import com.samsara.umbra.ui.PermissionCapabilities
+import com.samsara.umbra.DreamSettingsActivity
 import com.samsara.umbra.ui.UmbraStandController
 import com.samsara.umbra.ui.UmbraStandScreen
 
@@ -39,14 +40,8 @@ class UmbraDreamService : DreamService() {
             dreamOwner = it
         }
 
-        val capabilities = PermissionCapabilities(
-            canDrawOverlays = android.provider.Settings.canDrawOverlays(this),
-            canWriteSettings = standController.brightnessController.canWriteSystemSettings(),
-            hasDndAccess = standController.dndController.hasPolicyAccess(),
-            hasMediaAccess = standController.mediaBridge.hasNotificationListenerAccess(),
-            hasCalendarAccess = standController.alarmCalendarProvider.hasCalendarPermission(),
-            hasLocationAccess = standController.weatherProvider.hasLocationPermission()
-        )
+        val capabilities = UmbraSystemLaunchers.readCapabilities(this, standController)
+        val appVersion = UmbraSystemLaunchers.readAppVersionName(this)
 
         val composeView = ComposeView(this).apply {
             setViewTreeLifecycleOwner(owner)
@@ -57,7 +52,15 @@ class UmbraDreamService : DreamService() {
                 UmbraStandScreen(
                     controller = standController,
                     capabilities = capabilities,
+                    appVersion = appVersion,
                     isDreamMode = true,
+                    onOpenExternalSettings = {
+                        val intent = Intent(this@UmbraDreamService, DreamSettingsActivity::class.java).apply {
+                            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                        }
+                        runCatching { startActivity(intent) }
+                        finish()
+                    },
                     onExitStand = { finish() }
                 )
             }

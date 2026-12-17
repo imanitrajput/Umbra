@@ -20,6 +20,7 @@ import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -113,136 +114,151 @@ fun DualWidgetDashboardMode(
         }
     }
 
-    Row(
+    BoxWithConstraints(
         modifier = modifier
             .fillMaxSize()
-            .padding(start = 24.dp, end = 24.dp, top = 18.dp, bottom = 28.dp),
-        verticalAlignment = Alignment.CenterVertically
+            .padding(start = 24.dp, end = 24.dp, top = 18.dp, bottom = 32.dp)
     ) {
-        // Left Slot (60% width): Main Clock / Analog Dial / Pomodoro Timer
-        Box(
-            modifier = Modifier
-                .weight(0.60f)
-                .fillMaxHeight()
-        ) {
-            VerticalPager(
-                state = leftPager,
-                modifier = Modifier.fillMaxSize()
-            ) { page ->
-                when (page) {
-                    0 -> Box(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .clickable(onClick = onCycleClockStyle),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        StyledClockFace(
-                            style = uiState.settings.roomClockStyle,
+        val isLandscapeSplit = maxWidth >= 560.dp
+
+        val leftSlotContent: @Composable (Modifier) -> Unit = { slotModifier ->
+            Box(modifier = slotModifier) {
+                VerticalPager(
+                    state = leftPager,
+                    modifier = Modifier.fillMaxSize()
+                ) { page ->
+                    when (page) {
+                        0 -> Box(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .clickable(onClick = onCycleClockStyle),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            StyledClockFace(
+                                style = uiState.settings.roomClockStyle,
+                                clock = uiState.clock,
+                                showSeconds = uiState.settings.showSeconds,
+                                isOutlineMode = uiState.isOutlineDigits,
+                                compact = true
+                            )
+                        }
+
+                        1 -> AnalogClockWidget(
                             clock = uiState.clock,
                             showSeconds = uiState.settings.showSeconds,
                             isOutlineMode = uiState.isOutlineDigits,
-                            compact = true
+                            dialSize = 216.dp,
+                            modifier = Modifier.fillMaxSize()
+                        )
+
+                        else -> PomodoroTimerWidget(
+                            timer = uiState.timer,
+                            onSelectPreset = onSelectTimerPreset,
+                            onToggleStartPause = onToggleTimer,
+                            onReset = onResetTimer
                         )
                     }
-
-                    1 -> AnalogClockWidget(
-                        clock = uiState.clock,
-                        showSeconds = uiState.settings.showSeconds,
-                        isOutlineMode = uiState.isOutlineDigits,
-                        dialSize = 216.dp,
-                        modifier = Modifier.fillMaxSize()
-                    )
-
-                    else -> PomodoroTimerWidget(
-                        timer = uiState.timer,
-                        onSelectPreset = onSelectTimerPreset,
-                        onToggleStartPause = onToggleTimer,
-                        onReset = onResetTimer
-                    )
                 }
-            }
-            Box(
-                modifier = Modifier
-                    .align(Alignment.CenterStart)
-                    .padding(start = 2.dp)
-            ) {
-                androidx.compose.animation.AnimatedVisibility(
-                    visible = showLeftDots || uiState.isHudVisible,
-                    enter = fadeIn(),
-                    exit = fadeOut()
+                Box(
+                    modifier = Modifier
+                        .align(Alignment.CenterStart)
+                        .padding(start = 2.dp)
                 ) {
-                    VerticalSlotDots(
-                        pageCount = 3,
-                        currentPage = leftPager.currentPage
-                    )
+                    androidx.compose.animation.AnimatedVisibility(
+                        visible = showLeftDots || uiState.isHudVisible,
+                        enter = fadeIn(),
+                        exit = fadeOut()
+                    ) {
+                        VerticalSlotDots(
+                            pageCount = 3,
+                            currentPage = leftPager.currentPage
+                        )
+                    }
                 }
             }
         }
 
-        Box(
-            modifier = Modifier
-                .width(1.dp)
-                .fillMaxHeight(0.58f)
-                .background(colors.outline.copy(alpha = 0.35f))
-        )
+        val rightSlotContent: @Composable (Modifier) -> Unit = { slotModifier ->
+            Box(modifier = slotModifier) {
+                VerticalPager(
+                    state = rightPager,
+                    modifier = Modifier.fillMaxSize()
+                ) { page ->
+                    when (page) {
+                        0 -> AlarmAndDateWidget(
+                            clock = uiState.clock,
+                            nextAlarm = uiState.nextAlarm,
+                            showAlarmCountdownText = uiState.settings.showAlarmCountdownText
+                        )
 
-        // Right Slot (40% width): Date/Alarm, Now Playing, Battery Telemetry, Calendar, Weather
-        Box(
-            modifier = Modifier
-                .weight(0.40f)
-                .fillMaxHeight()
-                .padding(start = 10.dp)
-        ) {
-            VerticalPager(
-                state = rightPager,
-                modifier = Modifier.fillMaxSize()
-            ) { page ->
-                when (page) {
-                    0 -> AlarmAndDateWidget(
-                        clock = uiState.clock,
-                        nextAlarm = uiState.nextAlarm,
-                        showAlarmCountdownText = uiState.settings.showAlarmCountdownText
-                    )
+                        1 -> NowPlayingSlotWidget(
+                            media = uiState.nowPlaying,
+                            onTogglePlayPause = onTogglePlayPause,
+                            onSkipPrevious = onSkipPrevious,
+                            onSkipNext = onSkipNext,
+                            onOpenNotificationAccess = onOpenNotificationAccess
+                        )
 
-                    1 -> NowPlayingSlotWidget(
-                        media = uiState.nowPlaying,
-                        onTogglePlayPause = onTogglePlayPause,
-                        onSkipPrevious = onSkipPrevious,
-                        onSkipNext = onSkipNext,
-                        onOpenNotificationAccess = onOpenNotificationAccess
-                    )
+                        2 -> BatteryTelemetryWidget(battery = uiState.battery)
 
-                    2 -> BatteryTelemetryWidget(battery = uiState.battery)
+                        3 -> CalendarAgendaWidget(
+                            nextEvent = uiState.nextEvent,
+                            hasCalendarPermission = hasCalendarPermission,
+                            onRequestCalendarPermission = onRequestCalendarPermission
+                        )
 
-                    3 -> CalendarAgendaWidget(
-                        nextEvent = uiState.nextEvent,
-                        hasCalendarPermission = hasCalendarPermission,
-                        onRequestCalendarPermission = onRequestCalendarPermission
-                    )
-
-                    else -> WeatherWidget(
-                        weather = uiState.weather,
-                        weatherEnabled = uiState.settings.weatherEnabled,
-                        hasLocationPermission = hasLocationPermission,
-                        onEnableWeather = onEnableWeather
-                    )
+                        else -> WeatherWidget(
+                            weather = uiState.weather,
+                            weatherEnabled = uiState.settings.weatherEnabled,
+                            hasLocationPermission = hasLocationPermission,
+                            onEnableWeather = onEnableWeather
+                        )
+                    }
+                }
+                Box(
+                    modifier = Modifier
+                        .align(Alignment.CenterEnd)
+                        .padding(end = 2.dp)
+                ) {
+                    androidx.compose.animation.AnimatedVisibility(
+                        visible = showRightDots || uiState.isHudVisible,
+                        enter = fadeIn(),
+                        exit = fadeOut()
+                    ) {
+                        VerticalSlotDots(
+                            pageCount = 5,
+                            currentPage = rightPager.currentPage
+                        )
+                    }
                 }
             }
-            Box(
-                modifier = Modifier
-                    .align(Alignment.CenterEnd)
-                    .padding(end = 2.dp)
+        }
+
+        if (isLandscapeSplit) {
+            Row(
+                modifier = Modifier.fillMaxSize(),
+                verticalAlignment = Alignment.CenterVertically
             ) {
-                androidx.compose.animation.AnimatedVisibility(
-                    visible = showRightDots || uiState.isHudVisible,
-                    enter = fadeIn(),
-                    exit = fadeOut()
-                ) {
-                    VerticalSlotDots(
-                        pageCount = 5,
-                        currentPage = rightPager.currentPage
-                    )
-                }
+                leftSlotContent(Modifier.weight(0.60f).fillMaxHeight())
+                Box(
+                    modifier = Modifier
+                        .width(1.dp)
+                        .fillMaxHeight(0.58f)
+                        .background(colors.outline.copy(alpha = 0.35f))
+                )
+                rightSlotContent(Modifier.weight(0.40f).fillMaxHeight().padding(start = 10.dp))
+            }
+        } else {
+            Column(
+                modifier = Modifier.fillMaxSize(),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                leftSlotContent(Modifier.weight(0.54f).fillMaxWidth())
+                UmbraDivider(
+                    color = colors.outline.copy(alpha = 0.35f),
+                    modifier = Modifier.fillMaxWidth(0.58f)
+                )
+                rightSlotContent(Modifier.weight(0.46f).fillMaxWidth().padding(top = 8.dp))
             }
         }
     }

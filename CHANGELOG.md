@@ -13,6 +13,9 @@ All notable changes to **Umbra** are documented in this file.
 - **Scoped LAN Cleartext Policy:** Added `network_security_config.xml` (trusting system + user CAs) and restricted cleartext `http://` Immich connections strictly to loopback, RFC1918 LAN IPv4/local IPv6, and `.local` / `.lan` / `.home.arpa` hosts.
 
 ### Changed
+- **Tabbed Settings Redesign:** Reorganized Settings into 4 non-linear tabs (`CLOCK`, `WORLD & PHOTOS`, `OLED & POWER`, `SYSTEM`) with adaptive 2-column landscape cards and a top **Day / Night / Auto** toggle pill.
+- **Screen Saver Settings Access:** Enabled the HUD Settings button, Room Clock long-press, and widget Configure buttons inside `UmbraDreamService` (launching `DreamSettingsActivity`), and added the required `MAIN` + `DEFAULT` filter so the gear icon appears in Android's Screen Saver picker.
+- **Portrait Dream Split:** Automatically stacks the 2-Split Dashboard vertically when `DreamService` runs in portrait so date and alarm text never clip.
 - **Auto-Hiding Dashboard Slot Indicators:** Vertical slot dots on the 2-Split Dashboard now fade out after `2s` (matching the horizontal page indicators) to prevent static edge pixels on OLED screens.
 
 ## [1.0.0-beta] — 2026-12-15

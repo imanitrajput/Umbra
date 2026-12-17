@@ -11,6 +11,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -108,13 +109,14 @@ class DreamSettingsActivity : ComponentActivity() {
             val immichStatus by controller.immichStatus.collectAsStateWithLifecycle()
 
             UmbraTheme(
-                isNightMode = true,
+                isNightMode = uiState.isNightMode,
                 nightPalette = uiState.settings.nightPalette
             ) {
                 Box(
                     modifier = Modifier
                         .fillMaxSize()
                         .background(SurfaceAmoledBlack)
+                        .systemBarsPadding()
                 ) {
                     UmbraSettingsSheet(
                         settings = uiState.settings,

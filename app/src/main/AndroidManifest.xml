@@ -56,7 +56,12 @@
             android:name=".DreamSettingsActivity"
             android:exported="true"
             android:label="@string/app_name"
-            android:theme="@style/Theme.Umbra" />
+            android:theme="@style/Theme.Umbra">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity>
 
         <!-- Official Android System Screensaver (Daydream) -->
         <service
