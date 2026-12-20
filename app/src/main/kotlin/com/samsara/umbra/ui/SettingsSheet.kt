@@ -250,9 +250,9 @@ private fun ClockTabContent(
     onUpdateSettings: ((UmbraSettings) -> UmbraSettings) -> Unit
 ) {
     val styleCard: @Composable () -> Unit = {
-        SettingsCard(title = "STYLE & PALETTE") {
+        SettingsCard(title = "CLOCK STYLE (${RoomClockStyle.entries.size})") {
             ChipSelectorRow(
-                label = "Clock Style",
+                label = "Face",
                 options = RoomClockStyle.entries.map { it to it.label },
                 selected = settings.roomClockStyle,
                 onSelect = { style -> onUpdateSettings { it.copy(roomClockStyle = style) } }
@@ -265,16 +265,6 @@ private fun ClockTabContent(
                 ),
                 selected = settings.nightPalette,
                 onSelect = { palette -> onUpdateSettings { it.copy(nightPalette = palette) } }
-            )
-            ChipSelectorRow(
-                label = "Display Mode",
-                options = listOf(
-                    DisplayThemeMode.AUTO to "Auto (<5 lux)",
-                    DisplayThemeMode.NIGHT to "Night",
-                    DisplayThemeMode.DAY to "Day"
-                ),
-                selected = settings.displayThemeMode,
-                onSelect = { mode -> onUpdateSettings { it.copy(displayThemeMode = mode) } }
             )
         }
     }

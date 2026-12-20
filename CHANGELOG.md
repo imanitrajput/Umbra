@@ -2,9 +2,10 @@
 
 All notable changes to **Umbra** are documented in this file.
 
-## [1.0.1-beta] — 2026-12-16
+## [1.0.1-beta] — 2026-12-20
 
 ### Added
+- **8 New Native Clock Styles (17 Total):** Added **Flip Clock**, **Nixie Tube**, **Cyber Slant**, **Neon Horizon**, **Camcorder**, **Scallop Dial**, **Squircle Dial**, and **Numeral Dial** (sharing a unified `BitmapClockCanvas` with Dot Matrix).
 - **Screen Saver Settings Entry (`DreamSettingsActivity`):** Tapping the Settings gear next to Umbra inside **Android Settings → Display → Screen saver** now opens Umbra's settings sheet directly (in portrait/auto-rotate) instead of launching the clock screen.
 - **About Section & Versioning:** Added an **About** section in Settings displaying the app version, MIT license info, and a clickable **GitHub** link (`github.com/imanitrajput/Umbra`).
 - **Hide Photo Frame in Night Mode:** Added a toggle in Settings to automatically hide the Photo Frame page when ambient light drops below `5 lux` (`Night Mode`), restoring it when room lighting returns.

@@ -22,9 +22,17 @@ enum class RoomClockStyle(val label: String) {
     STACKED("Stacked"),
     PLAYFUL("Playful"),
     DOT_MATRIX("Dot Matrix"),
+    FLIP_CLOCK("Flip Clock"),
+    NIXIE_TUBE("Nixie Tube"),
+    CYBER_SLANT("Cyber Slant"),
+    HORIZON_GRID("Neon Horizon"),
+    CAMCORDER_OSD("Camcorder"),
     ANALOG("Eclipse Dial"),
     SWISS_ANALOG("Swiss Analog"),
     ORBIT_ANALOG("Orbital Analog"),
+    SCALLOP_ANALOG("Scallop Dial"),
+    SQUIRCLE_ANALOG("Squircle Dial"),
+    CLASSIC_NUMERAL_ANALOG("Numeral Dial"),
     ECLIPSE_RING("Eclipse Ring"),
     SEGMENTED("LED Segment")
 }

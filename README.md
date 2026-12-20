@@ -24,7 +24,7 @@ Most bedside clock apps glow gray in dark rooms and drain battery overnight. **U
 ## Key Features
 
 - **4 Ambient Stand Modes:** Swipe between a customizable **2-Split Dashboard**, **Centered Room Clock**, **World Clock** (up to 3 cities), and **Ambient Photo Frame**.
-- **9 Native Clock Styles:** Digital, Stacked, Playful, Dot Matrix, Eclipse Dial, Swiss Analog, Orbital Analog, Eclipse Ring, and LED Segment - tap to cycle styles anytime.
+- **17 Native Clock Styles:** Digital, Stacked, Playful, Dot Matrix, Flip Clock, Nixie Tube, Cyber Slant, Neon Horizon, Camcorder, Eclipse Dial, Swiss Analog, Orbital Analog, Scallop Dial, Squircle Dial, Numeral Dial, Eclipse Ring, and LED Segment - tap to cycle styles anytime.
 - **Google TV–Style Photo Frame:** Display selected photos, shuffle an entire local folder, or connect directly to your **local Immich server** with expressive organic frame masks.
 - **True Night-Vision Auto-Dimming:** Automatically switches to low-glare crimson or warm amber below `5 lux` and dims lower than the standard system brightness slider.
 - **Built-In Burn-In Protection:** Subtle pixel shifting, after-midnight outline numerals, and optional auto-sleep with tap or hand-wave wake.

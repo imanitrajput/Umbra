@@ -81,6 +81,46 @@ fun StyledClockFace(
             modifier = modifier
         )
 
+        RoomClockStyle.FLIP_CLOCK -> FlipClockFace(
+            clock = clock,
+            showSeconds = showSeconds,
+            isOutlineMode = isOutlineMode,
+            compact = compact,
+            modifier = modifier
+        )
+
+        RoomClockStyle.NIXIE_TUBE -> NixieTubeClockFace(
+            clock = clock,
+            showSeconds = showSeconds,
+            isOutlineMode = isOutlineMode,
+            compact = compact,
+            modifier = modifier
+        )
+
+        RoomClockStyle.CYBER_SLANT -> CyberSlantClockFace(
+            clock = clock,
+            showSeconds = showSeconds,
+            isOutlineMode = isOutlineMode,
+            compact = compact,
+            modifier = modifier
+        )
+
+        RoomClockStyle.HORIZON_GRID -> HorizonGridClockFace(
+            clock = clock,
+            showSeconds = showSeconds,
+            isOutlineMode = isOutlineMode,
+            compact = compact,
+            modifier = modifier
+        )
+
+        RoomClockStyle.CAMCORDER_OSD -> CamcorderOsdClockFace(
+            clock = clock,
+            showSeconds = showSeconds,
+            isOutlineMode = isOutlineMode,
+            compact = compact,
+            modifier = modifier
+        )
+
         RoomClockStyle.ANALOG -> AnalogClockWidget(
             clock = clock,
             showSeconds = showSeconds,
@@ -98,6 +138,30 @@ fun StyledClockFace(
         )
 
         RoomClockStyle.ORBIT_ANALOG -> OrbitAnalogClockFace(
+            clock = clock,
+            showSeconds = showSeconds,
+            isOutlineMode = isOutlineMode,
+            dialSize = if (compact) 216.dp else 252.dp,
+            modifier = modifier
+        )
+
+        RoomClockStyle.SCALLOP_ANALOG -> ScallopAnalogClockFace(
+            clock = clock,
+            showSeconds = showSeconds,
+            isOutlineMode = isOutlineMode,
+            dialSize = if (compact) 216.dp else 252.dp,
+            modifier = modifier
+        )
+
+        RoomClockStyle.SQUIRCLE_ANALOG -> SquircleAnalogClockFace(
+            clock = clock,
+            showSeconds = showSeconds,
+            isOutlineMode = isOutlineMode,
+            dialSize = if (compact) 216.dp else 252.dp,
+            modifier = modifier
+        )
+
+        RoomClockStyle.CLASSIC_NUMERAL_ANALOG -> ClassicNumeralAnalogClockFace(
             clock = clock,
             showSeconds = showSeconds,
             isOutlineMode = isOutlineMode,
@@ -348,6 +412,48 @@ private fun DotMatrixClockFace(
 ) {
     val colors = LocalUmbraColors.current
     val typo = UmbraThemeTokens.typography
+    val heightDp = if (compact) 114.dp else 142.dp
+    val widthDp = if (compact) {
+        if (showSeconds) 375.dp else 295.dp
+    } else {
+        if (showSeconds) 535.dp else 400.dp
+    }
+
+    Column(
+        modifier = modifier,
+        verticalArrangement = Arrangement.Center,
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        BitmapClockCanvas(
+            clock = clock,
+            showSeconds = showSeconds,
+            isOutlineMode = isOutlineMode,
+            squarePixels = false,
+            width = widthDp,
+            height = heightDp
+        )
+
+        if (clock.amPmText.isNotEmpty() && !showSeconds) {
+            Spacer(Modifier.height(10.dp))
+            UmbraText(
+                text = clock.amPmText,
+                style = if (compact) typo.labelMedium else typo.titleMedium,
+                color = colors.muted
+            )
+        }
+    }
+}
+
+@Composable
+internal fun BitmapClockCanvas(
+    clock: ClockSnapshot,
+    showSeconds: Boolean,
+    isOutlineMode: Boolean,
+    squarePixels: Boolean,
+    width: Dp,
+    height: Dp
+) {
+    val colors = LocalUmbraColors.current
     val hourStr = clock.hourText.padStart(2, ' ')
     val minStr = clock.minuteText
     val chars = buildList {
@@ -363,40 +469,39 @@ private fun DotMatrixClockFace(
         }
     }
 
-    val heightDp = if (compact) 114.dp else 142.dp
-    val widthDp = if (compact) {
-        if (showSeconds) 375.dp else 295.dp
-    } else {
-        if (showSeconds) 535.dp else 400.dp
-    }
+    Canvas(modifier = Modifier.size(width = width, height = height)) {
+        val rows = 7
+        val colsPerDigit = 5
+        val colsPerColon = 2
+        val totalCols = chars.sumOf { if (it == ':') colsPerColon else colsPerDigit } + (chars.size - 1)
+        val cellSize = minOf(size.width / totalCols.toFloat(), size.height / rows.toFloat())
+        val dotRadius = cellSize * 0.37f
+        val pixelSide = cellSize * 0.82f
+        val pixelInset = (cellSize - pixelSide) / 2f
+        val totalGridWidth = totalCols * cellSize
+        var startX = (size.width - totalGridWidth) / 2f
+        val startY = (size.height - rows * cellSize) / 2f
+        val outlineStroke = Stroke(width = 1.4.dp.toPx())
 
-    Column(
-        modifier = modifier,
-        verticalArrangement = Arrangement.Center,
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
-        Canvas(modifier = Modifier.size(width = widthDp, height = heightDp)) {
-            val rows = 7
-            val colsPerDigit = 5
-            val colsPerColon = 2
-            val totalCols = chars.sumOf { if (it == ':') colsPerColon else colsPerDigit } + (chars.size - 1)
-            val cellSize = minOf(size.width / totalCols.toFloat(), size.height / rows.toFloat())
-            val dotRadius = cellSize * 0.37f
-            val totalGridWidth = totalCols * cellSize
-            var startX = (size.width - totalGridWidth) / 2f
-            val startY = (size.height - rows * cellSize) / 2f
-            val outlineStroke = Stroke(width = 1.4.dp.toPx())
-
-            chars.forEach { ch ->
-                val pattern = DOT_MATRIX_FONT[ch]
-                val cols = if (ch == ':') colsPerColon else colsPerDigit
-                val dotColor = if (ch == ':') colors.secondary else colors.primary
-                if (pattern != null) {
-                    for (r in 0 until rows) {
-                        val rowBits = pattern[r]
-                        for (c in 0 until cols) {
-                            val bit = (cols - 1) - c
-                            if ((rowBits and (1 shl bit)) != 0) {
+        chars.forEach { ch ->
+            val pattern = DOT_MATRIX_FONT[ch]
+            val cols = if (ch == ':') colsPerColon else colsPerDigit
+            val dotColor = if (ch == ':') colors.secondary else colors.primary
+            if (pattern != null) {
+                for (r in 0 until rows) {
+                    val rowBits = pattern[r]
+                    for (c in 0 until cols) {
+                        val bit = (cols - 1) - c
+                        if ((rowBits and (1 shl bit)) != 0) {
+                            if (squarePixels) {
+                                val topLeft = Offset(startX + c * cellSize + pixelInset, startY + r * cellSize + pixelInset)
+                                val blockSize = Size(pixelSide, pixelSide)
+                                if (isOutlineMode) {
+                                    drawRect(dotColor, topLeft, blockSize, style = outlineStroke)
+                                } else {
+                                    drawRect(dotColor, topLeft, blockSize)
+                                }
+                            } else {
                                 val cx = startX + (c + 0.5f) * cellSize
                                 val cy = startY + (r + 0.5f) * cellSize
                                 if (isOutlineMode) {
@@ -408,17 +513,8 @@ private fun DotMatrixClockFace(
                         }
                     }
                 }
-                startX += (cols + 1) * cellSize
             }
-        }
-
-        if (clock.amPmText.isNotEmpty() && !showSeconds) {
-            Spacer(Modifier.height(10.dp))
-            UmbraText(
-                text = clock.amPmText,
-                style = if (compact) typo.labelMedium else typo.titleMedium,
-                color = colors.muted
-            )
+            startX += (cols + 1) * cellSize
         }
     }
 }
