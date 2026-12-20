@@ -1,10 +1,12 @@
 <div align="center">
 
+<img src="assets/umbra-icon-squircle.png" width="108" alt="Umbra App Icon" />
+
 # Umbra
 
-**Pure AMOLED Night-Vision Desk Stand & Screen Saver for Android**
+**Pure `#000000` AMOLED Night-Vision Desk Stand & Screen Saver for Android**
 
-Lightweight, native Kotlin & Jetpack Compose - built for pitch-black bedrooms and zero OLED glow.
+Lightweight, native Kotlin & Jetpack Compose — built for pitch-black bedrooms and zero OLED glow.
 
 ![Platform](https://img.shields.io/badge/Android-8.0%2B-black?style=flat-square&logo=android&logoColor=FF1744)
 ![Language](https://img.shields.io/badge/Kotlin-Native-black?style=flat-square&logo=kotlin&logoColor=FF1744)
@@ -21,10 +23,47 @@ Most bedside clock apps glow gray in dark rooms and drain battery overnight. **U
 
 ---
 
-## Key Features
+## Screenshots
+
+<table>
+  <tr>
+    <td align="center">
+      <img src="assets/screenshots/dashboard-playful.jpg" alt="2-Split Dashboard with Playful Clock" width="100%" /><br />
+      <sub><b>2-Split Dashboard</b> · Playful Clock &amp; Alarm Countdown</sub>
+    </td>
+    <td align="center">
+      <img src="assets/screenshots/photo-frame.jpg" alt="Ambient Photo Frame with MD3 Expressive Mask" width="100%" /><br />
+      <sub><b>Ambient Photo Frame</b> · Google TV–Style MD3 Mask</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center">
+      <img src="assets/screenshots/world-clock.jpg" alt="World Clock Mode" width="100%" /><br />
+      <sub><b>World Clock</b> · Local Anchor + Up to 3 Cities</sub>
+    </td>
+    <td align="center">
+      <img src="assets/screenshots/clock-flip.jpg" alt="Flip Clock Style" width="100%" /><br />
+      <sub><b>Centered Room Clock</b> · Flip Clock</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center">
+      <img src="assets/screenshots/clock-cyber.jpg" alt="Cyber Slant Clock Style" width="100%" /><br />
+      <sub><b>Centered Room Clock</b> · Cyber Slant</sub>
+    </td>
+    <td align="center">
+      <img src="assets/screenshots/clock-scallop.jpg" alt="Scallop Dial Clock Style" width="100%" /><br />
+      <sub><b>Centered Room Clock</b> · Scallop Dial</sub>
+    </td>
+  </tr>
+</table>
+
+---
+
+## Hero Features
 
 - **4 Ambient Stand Modes:** Swipe between a customizable **2-Split Dashboard**, **Centered Room Clock**, **World Clock** (up to 3 cities), and **Ambient Photo Frame**.
-- **17 Native Clock Styles:** Digital, Stacked, Playful, Dot Matrix, Flip Clock, Nixie Tube, Cyber Slant, Neon Horizon, Camcorder, Eclipse Dial, Swiss Analog, Orbital Analog, Scallop Dial, Squircle Dial, Numeral Dial, Eclipse Ring, and LED Segment - tap to cycle styles anytime.
+- **17 Native Clock Styles:** Digital, Stacked, Playful, Dot Matrix, Flip Clock, Nixie Tube, Cyber Slant, Neon Horizon, Camcorder, Eclipse Dial, Swiss Analog, Orbital Analog, Scallop Dial, Squircle Dial, Numeral Dial, Eclipse Ring, and LED Segment — tap to cycle styles anytime.
 - **Google TV–Style Photo Frame:** Display selected photos, shuffle an entire local folder, or connect directly to your **local Immich server** with expressive organic frame masks.
 - **True Night-Vision Auto-Dimming:** Automatically switches to low-glare crimson or warm amber below `5 lux` and dims lower than the standard system brightness slider.
 - **Built-In Burn-In Protection:** Subtle pixel shifting, after-midnight outline numerals, and optional auto-sleep with tap or hand-wave wake.
@@ -37,4 +76,3 @@ Most bedside clock apps glow gray in dark rooms and drain battery overnight. **U
 ## License
 
 Licensed under the [MIT License](LICENSE).
-
