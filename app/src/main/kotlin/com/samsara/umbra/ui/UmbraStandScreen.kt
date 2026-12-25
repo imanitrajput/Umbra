@@ -31,6 +31,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.samsara.umbra.data.RoomClockStyle
@@ -45,7 +46,7 @@ import com.samsara.umbra.ui.theme.UmbraThemeTokens
 fun UmbraStandScreen(
     controller: UmbraStandController,
     capabilities: PermissionCapabilities,
-    appVersion: String = "1.0.1-beta",
+    appVersion: String = "1.1.0",
     isDreamMode: Boolean = false,
     onOpenExternalSettings: (() -> Unit)? = null,
     onRequestOverlayPermission: () -> Unit = {},
@@ -69,7 +70,8 @@ fun UmbraStandScreen(
 
     val showPhotoFramePage = !(uiState.settings.hidePhotoFrameInNightMode && uiState.isNightMode)
     val pageCount = if (showPhotoFramePage) 4 else 3
-    val pagerState = rememberPagerState(initialPage = 0, pageCount = { pageCount })
+    val initialPage = uiState.settings.defaultStartPage.pageIndex.coerceIn(0, pageCount - 1)
+    val pagerState = rememberPagerState(initialPage = initialPage, pageCount = { pageCount })
 
     LaunchedEffect(pagerState.currentPage, pageCount) {
         if (pagerState.currentPage >= pageCount) {
@@ -81,7 +83,7 @@ fun UmbraStandScreen(
     }
 
     val openSettings = {
-        if (isDreamMode && onOpenExternalSettings != null) {
+        if (onOpenExternalSettings != null) {
             onOpenExternalSettings()
         } else {
             showSettings = true
@@ -107,9 +109,14 @@ fun UmbraStandScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .background(SurfaceAmoledBlack)
-                .pointerInput(Unit) {
+                .pointerInput(uiState.settings.doubleTapToSleepEnabled) {
                     detectTapGestures(
-                        onTap = { controller.toggleHud() }
+                        onTap = { controller.toggleHud() },
+                        onDoubleTap = if (uiState.settings.doubleTapToSleepEnabled) {
+                            { controller.enterManualSleep() }
+                        } else {
+                            null
+                        }
                     )
                 }
         ) {
@@ -198,17 +205,19 @@ fun UmbraStandScreen(
                     }
                 }
 
-                UmbraSurface(
-                    shape = CircleShape,
-                    border = BorderStroke(1.dp, colors.outline.copy(alpha = 0.35f)),
-                    modifier = Modifier
-                        .align(Alignment.BottomEnd)
-                        .padding(18.dp)
-                        .size(40.dp)
-                        .clickable { controller.toggleTorch() }
-                ) {
-                    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                        UmbraIcons.Torch(color = colors.muted, size = 18.dp)
+                if (uiState.settings.showCornerTorchButton) {
+                    UmbraSurface(
+                        shape = CircleShape,
+                        border = BorderStroke(1.dp, colors.outline.copy(alpha = 0.35f)),
+                        modifier = Modifier
+                            .align(Alignment.BottomEnd)
+                            .padding(18.dp)
+                            .size(40.dp)
+                            .clickable { controller.toggleTorch() }
+                    ) {
+                        Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                            UmbraIcons.Torch(color = colors.muted, size = 18.dp)
+                        }
                     }
                 }
 
@@ -229,11 +238,16 @@ fun UmbraStandScreen(
                         UmbraText(
                             text = "${modeNames[pagerState.currentPage]} · ${uiState.settings.roomClockStyle.label.uppercase()}",
                             style = typo.labelMedium,
-                            color = colors.secondary
+                            color = colors.secondary,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier
+                                .weight(1f)
+                                .padding(end = 8.dp)
                         )
 
                         Row(
-                            horizontalArrangement = Arrangement.spacedBy(10.dp),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             UmbraSurface(
@@ -253,7 +267,7 @@ fun UmbraStandScreen(
                                 }
                             ) {
                                 Row(
-                                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+                                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
                                     if (uiState.isNightMode) {
@@ -261,12 +275,29 @@ fun UmbraStandScreen(
                                     } else {
                                         UmbraIcons.Sun(color = colors.primary, size = 15.dp)
                                     }
-                                    Spacer(Modifier.width(6.dp))
+                                    Spacer(Modifier.width(5.dp))
                                     UmbraText(
                                         text = uiState.settings.displayThemeMode.name,
                                         style = typo.labelMedium,
                                         color = colors.primary
                                     )
+                                }
+                            }
+
+                            if (!uiState.settings.showCornerTorchButton) {
+                                UmbraSurface(
+                                    shape = CircleShape,
+                                    color = SurfaceAmoledBlack,
+                                    border = BorderStroke(1.dp, colors.outline),
+                                    modifier = Modifier
+                                        .size(34.dp)
+                                        .clickable {
+                                            controller.toggleTorch()
+                                        }
+                                ) {
+                                    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                                        UmbraIcons.Torch(color = colors.primary, size = 17.dp)
+                                    }
                                 }
                             }
 
@@ -290,13 +321,27 @@ fun UmbraStandScreen(
                                 shape = RoundedCornerShape(50),
                                 color = SurfaceAmoledBlack,
                                 border = BorderStroke(1.dp, colors.outline),
+                                modifier = Modifier.clickable { controller.enterManualSleep() }
+                            ) {
+                                UmbraText(
+                                    text = "SLEEP",
+                                    style = typo.labelMedium,
+                                    color = colors.secondary,
+                                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 7.dp)
+                                )
+                            }
+
+                            UmbraSurface(
+                                shape = RoundedCornerShape(50),
+                                color = SurfaceAmoledBlack,
+                                border = BorderStroke(1.dp, colors.outline),
                                 modifier = Modifier.clickable(onClick = onExitStand)
                             ) {
                                 UmbraText(
                                     text = "EXIT",
                                     style = typo.labelMedium,
                                     color = colors.muted,
-                                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp)
+                                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 7.dp)
                                 )
                             }
                         }
@@ -332,27 +377,32 @@ fun UmbraStandScreen(
             }
 
             if (showSettings && !isDreamMode) {
-                UmbraSettingsSheet(
-                    settings = uiState.settings,
-                    ambientLux = uiState.sensor.ambientLux,
-                    appVersion = appVersion,
-                    capabilities = capabilities,
-                    immichStatus = immichStatus,
-                    onDismiss = { showSettings = false },
-                    onUpdateSettings = controller::updateSettings,
-                    onTestImmich = controller::testImmichServer,
-                    onRequestOverlayPermission = onRequestOverlayPermission,
-                    onRequestWriteSettings = onRequestWriteSettings,
-                    onRequestDndAccess = onRequestDndAccess,
-                    onRequestMediaAccess = onRequestMediaAccess,
-                    onRequestCalendarPermission = onRequestCalendarPermission,
-                    onRequestLocationPermission = onRequestLocationPermission,
-                    onPickPhotos = onPickPhotos,
-                    onPickFolder = onPickFolder,
-                    onOpenDreamSettings = onOpenDreamSettings,
-                    onOpenGithub = onOpenGithub,
-                    onSyncDockService = onSyncDockService
-                )
+                UmbraTheme(
+                    isNightMode = false,
+                    nightPalette = uiState.settings.nightPalette
+                ) {
+                    UmbraSettingsSheet(
+                        settings = uiState.settings,
+                        ambientLux = uiState.sensor.ambientLux,
+                        appVersion = appVersion,
+                        capabilities = capabilities,
+                        immichStatus = immichStatus,
+                        onDismiss = { showSettings = false },
+                        onUpdateSettings = controller::updateSettings,
+                        onTestImmich = controller::testImmichServer,
+                        onRequestOverlayPermission = onRequestOverlayPermission,
+                        onRequestWriteSettings = onRequestWriteSettings,
+                        onRequestDndAccess = onRequestDndAccess,
+                        onRequestMediaAccess = onRequestMediaAccess,
+                        onRequestCalendarPermission = onRequestCalendarPermission,
+                        onRequestLocationPermission = onRequestLocationPermission,
+                        onPickPhotos = onPickPhotos,
+                        onPickFolder = onPickFolder,
+                        onOpenDreamSettings = onOpenDreamSettings,
+                        onOpenGithub = onOpenGithub,
+                        onSyncDockService = onSyncDockService
+                    )
+                }
             }
         }
     }

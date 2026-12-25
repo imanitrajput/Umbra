@@ -21,7 +21,7 @@ import com.samsara.umbra.data.PhotoSourceMode
 import com.samsara.umbra.system.DockMonitorService
 import com.samsara.umbra.system.UmbraSystemLaunchers
 import com.samsara.umbra.ui.PermissionCapabilities
-import com.samsara.umbra.ui.UmbraSettingsSheet
+import com.samsara.umbra.ui.UmbraSettingsScreen
 import com.samsara.umbra.ui.UmbraStandController
 import com.samsara.umbra.ui.theme.SurfaceAmoledBlack
 import com.samsara.umbra.ui.theme.UmbraTheme
@@ -108,8 +108,9 @@ class DreamSettingsActivity : ComponentActivity() {
             val uiState by controller.uiState.collectAsStateWithLifecycle()
             val immichStatus by controller.immichStatus.collectAsStateWithLifecycle()
 
+            // Settings always render in readable Day Mode in portrait orientation.
             UmbraTheme(
-                isNightMode = uiState.isNightMode,
+                isNightMode = false,
                 nightPalette = uiState.settings.nightPalette
             ) {
                 Box(
@@ -118,7 +119,7 @@ class DreamSettingsActivity : ComponentActivity() {
                         .background(SurfaceAmoledBlack)
                         .systemBarsPadding()
                 ) {
-                    UmbraSettingsSheet(
+                    UmbraSettingsScreen(
                         settings = uiState.settings,
                         ambientLux = uiState.sensor.ambientLux,
                         appVersion = appVersion,

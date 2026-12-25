@@ -12,7 +12,8 @@ import androidx.compose.ui.graphics.Color
 
 enum class NightAccentPalette {
     CRIMSON,
-    AMBER
+    AMBER,
+    MOONLIGHT
 }
 
 enum class DisplayThemeMode {
@@ -56,30 +57,36 @@ fun UmbraTheme(
     val targetPrimary = when {
         !isNightMode -> DayPrimaryText
         nightPalette == NightAccentPalette.CRIMSON -> AccentNightCrimson
-        else -> AccentAmberPrimary
+        nightPalette == NightAccentPalette.AMBER -> AccentAmberPrimary
+        else -> AccentMoonlightPrimary
     }
     val targetSecondary = when {
         !isNightMode -> when (nightPalette) {
             NightAccentPalette.CRIMSON -> AccentNightCrimson
             NightAccentPalette.AMBER -> AccentAmberPrimary
+            NightAccentPalette.MOONLIGHT -> Color(0xFFB0B0B0)
         }
         nightPalette == NightAccentPalette.CRIMSON -> AccentCrimsonSecondary
-        else -> AccentAmberSecondary
+        nightPalette == NightAccentPalette.AMBER -> AccentAmberSecondary
+        else -> AccentMoonlightSecondary
     }
     val targetMuted = when {
         !isNightMode -> DaySecondaryText
         nightPalette == NightAccentPalette.CRIMSON -> TextNightMuted
-        else -> TextAmberMuted
+        nightPalette == NightAccentPalette.AMBER -> TextAmberMuted
+        else -> TextMoonlightMuted
     }
     val targetGlow = when {
         !isNightMode -> Color(0x26FFFFFF)
         nightPalette == NightAccentPalette.CRIMSON -> AccentCrimsonGlow
-        else -> AccentAmberGlow
+        nightPalette == NightAccentPalette.AMBER -> AccentAmberGlow
+        else -> AccentMoonlightGlow
     }
     val targetOutline = when {
         !isNightMode -> DaySurfaceOutline
         nightPalette == NightAccentPalette.CRIMSON -> AccentStandMuted
-        else -> AccentAmberSecondary.copy(alpha = 0.45f)
+        nightPalette == NightAccentPalette.AMBER -> AccentAmberSecondary.copy(alpha = 0.45f)
+        else -> AccentMoonlightOutline
     }
 
     val animSpec = tween<Color>(durationMillis = 800)

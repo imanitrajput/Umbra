@@ -2,6 +2,21 @@
 
 All notable changes to **Umbra** are documented in this file.
 
+## [1.1.0] — 2026-12-21
+
+First stable release (**out of beta**, `versionCode = 3`).
+
+### Added
+- **Default Start Page Picker:** Choose whether Umbra opens directly on **Dashboard**, **Room Clock**, **World Clock**, or **Photo Frame**.
+- **Night-Mode Seconds Auto-Suppress:** Automatically pauses seconds when ambient light drops below `5 lux` (or Night Mode is active), dropping overnight redraws from `1 FPS` to `1/60 FPS`.
+- **Soft Moonlight Night Accent:** Added a low-luminance neutral monochrome palette (`#888888` / `#666666`) alongside **Crimson** and **Amber**.
+- **Configurable Photo Frame Interval & Instant Sleep:** Choose `10s`, `18s`, `30s`, or `60s` Photo Frame slide intervals, use the new **SLEEP** action in the top HUD, or enable **Double-Tap to Sleep** on the stand.
+- **Hideable Corner Torch Button:** Option in **OLED & POWER** to hide the always-on bottom-right Red Torch button (moving Torch access into the auto-hiding top HUD).
+
+### Changed
+- **Portrait Always-Day Settings Redesign:** Redesigned Settings as a dedicated full-screen portrait Activity (`DreamSettingsActivity`) locked in high-contrast Day view, featuring a grouped Android Settings hub, drill-down sub-pages, and a 2-column categorized Clock Style gallery with zero extra dependencies.
+- **Stable Release Status:** Graduated from `-beta` to stable `1.1.0` across app packaging and the Settings **About** card.
+
 ## [1.0.1-beta] — 2026-12-20
 
 ### Added

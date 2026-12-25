@@ -108,15 +108,16 @@ fun UmbraSwitch(
         animationSpec = tween(durationMillis = 160),
         label = "switchThumb"
     )
+    val uncheckedBorder = if (colors.isNightActive) colors.outline else Color(0xFF44444E)
     Box(
         modifier = modifier
             .width(46.dp)
             .height(26.dp)
             .clip(RoundedCornerShape(50))
-            .background(if (checked) colors.primary else SurfaceAmoledBlack)
+            .background(if (checked) colors.secondary else SurfaceAmoledBlack)
             .border(
                 width = 1.dp,
-                color = if (checked) colors.primary else colors.outline,
+                color = if (checked) colors.secondary else uncheckedBorder,
                 shape = RoundedCornerShape(50)
             )
             .clickable { onCheckedChange(!checked) },
@@ -207,12 +208,13 @@ fun UmbraTextField(
             color = colors.muted,
             modifier = Modifier.padding(bottom = 4.dp)
         )
+        val fieldBorder = if (colors.isNightActive) colors.outline else Color(0xFF3A3A44)
         Box(
             modifier = Modifier
                 .fillMaxWidth()
                 .clip(RoundedCornerShape(10.dp))
                 .background(SurfaceAmoledBlack)
-                .border(1.dp, colors.outline, RoundedCornerShape(10.dp))
+                .border(1.dp, fieldBorder, RoundedCornerShape(10.dp))
                 .padding(horizontal = 14.dp, vertical = 12.dp)
         ) {
             BasicTextField(

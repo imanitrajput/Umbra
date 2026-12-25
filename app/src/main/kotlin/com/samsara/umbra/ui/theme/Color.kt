@@ -18,6 +18,13 @@ val AccentAmberSecondary = Color(0xFFE65100)
 val AccentAmberGlow = Color(0x33FF8F00)
 val TextAmberMuted = Color(0xFF6B3B00)
 
+// Optional Low-Luminance Neutral Monochrome Palette ("Soft Moonlight")
+val AccentMoonlightPrimary = Color(0xFF888888)
+val AccentMoonlightSecondary = Color(0xFF666666)
+val AccentMoonlightGlow = Color(0x1FFFFFFF)
+val TextMoonlightMuted = Color(0xFF424242)
+val AccentMoonlightOutline = Color(0xFF333333)
+
 // Daytime High-Contrast Palette (always on #000000 AMOLED canvas)
 val DayPrimaryText = Color(0xFFF5F5F5)
 val DaySecondaryText = Color(0xFF8A8A8A)

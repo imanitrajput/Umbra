@@ -8,6 +8,7 @@
 
 Lightweight, native Kotlin & Jetpack Compose — built for pitch-black bedrooms and zero OLED glow.
 
+![Version](https://img.shields.io/badge/Release-v1.1.0-black?style=flat-square&color=FF1744)
 ![Platform](https://img.shields.io/badge/Android-8.0%2B-black?style=flat-square&logo=android&logoColor=FF1744)
 ![Language](https://img.shields.io/badge/Kotlin-Native-black?style=flat-square&logo=kotlin&logoColor=FF1744)
 ![Jetpack Compose](https://img.shields.io/badge/Jetpack%20Compose-black?style=flat-square&logo=jetpackcompose&logoColor=FF1744)
@@ -62,17 +63,18 @@ Most bedside clock apps glow gray in dark rooms and drain battery overnight. **U
 
 ## Hero Features
 
-- **4 Ambient Stand Modes:** Swipe between a customizable **2-Split Dashboard**, **Centered Room Clock**, **World Clock** (up to 3 cities), and **Ambient Photo Frame**.
+- **4 Ambient Stand Modes:** Swipe between a customizable **2-Split Dashboard**, **Centered Room Clock**, **World Clock** (up to 3 cities), and **Ambient Photo Frame** — choose any mode as your default start page.
 - **17 Native Clock Styles:** Digital, Stacked, Playful, Dot Matrix, Flip Clock, Nixie Tube, Cyber Slant, Neon Horizon, Camcorder, Eclipse Dial, Swiss Analog, Orbital Analog, Scallop Dial, Squircle Dial, Numeral Dial, Eclipse Ring, and LED Segment — tap to cycle styles anytime.
-- **Google TV–Style Photo Frame:** Display selected photos, shuffle an entire local folder, or connect directly to your **local Immich server** with expressive organic frame masks.
-- **True Night-Vision Auto-Dimming:** Automatically switches to low-glare crimson or warm amber below `5 lux` and dims lower than the standard system brightness slider.
-- **Built-In Burn-In Protection:** Subtle pixel shifting, after-midnight outline numerals, and optional auto-sleep with tap or hand-wave wake.
-- **Bedside Desk Utilities:** Live **Now Playing** media controls, rounded natural-language alarm countdowns, Pomodoro & wind-down timer, charging telemetry with target-percentage chimes, **Quick Red Torch**, and Do Not Disturb sync.
-- **System Screen Saver & Dock Launch:** Works as an official Android Screen Saver or auto-launches when docked in landscape.
-- **Private & Lightweight:** Zero ads, zero analytics, all data stays on-device.
+- **Google TV–Style Photo Frame:** Display selected photos, shuffle an entire local folder, or connect directly to your **local Immich server** with expressive organic frame masks, adjustable slide intervals, and optional Night Mode hide.
+- **True Night-Vision Auto-Dimming:** Automatically switches to low-glare **crimson**, **warm amber**, or **soft moonlight** below `5 lux`, pauses seconds automatically overnight, and dims lower than the system brightness slider.
+- **Built-In Burn-In Protection:** Subtle pixel shifting, after-midnight outline numerals, instant or double-tap dark sleep, and optional auto-sleep with tap or hand-wave wake.
+- **Bedside Desk Utilities:** Live **Now Playing** media controls, rounded natural-language alarm countdowns, Pomodoro & wind-down timer, charging telemetry with target-percentage chimes, hideable **Quick Red Torch**, and Do Not Disturb sync.
+- **System Screen Saver & Dock Launch:** Works as an official Android Screen Saver or auto-launches when docked in landscape, with clean portrait Settings.
+- **Private & Lightweight:** Zero ads, zero analytics, ~1.2 MB release APK — all data stays on-device.
 
 ---
 
-## License
+## Changelog & License
 
-Licensed under the [MIT License](LICENSE).
+- See [CHANGELOG.md](CHANGELOG.md) for release notes.
+- Licensed under the [MIT License](LICENSE).

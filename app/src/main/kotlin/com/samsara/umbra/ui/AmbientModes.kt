@@ -137,7 +137,7 @@ fun DualWidgetDashboardMode(
                             StyledClockFace(
                                 style = uiState.settings.roomClockStyle,
                                 clock = uiState.clock,
-                                showSeconds = uiState.settings.showSeconds,
+                                showSeconds = uiState.effectiveShowSeconds,
                                 isOutlineMode = uiState.isOutlineDigits,
                                 compact = true
                             )
@@ -145,7 +145,7 @@ fun DualWidgetDashboardMode(
 
                         1 -> AnalogClockWidget(
                             clock = uiState.clock,
-                            showSeconds = uiState.settings.showSeconds,
+                            showSeconds = uiState.effectiveShowSeconds,
                             isOutlineMode = uiState.isOutlineDigits,
                             dialSize = 216.dp,
                             modifier = Modifier.fillMaxSize()
@@ -313,7 +313,7 @@ fun OversizedRoomClockMode(
                 StyledClockFace(
                     style = uiState.settings.roomClockStyle,
                     clock = uiState.clock,
-                    showSeconds = uiState.settings.showSeconds,
+                    showSeconds = uiState.effectiveShowSeconds,
                     isOutlineMode = uiState.isOutlineDigits,
                     compact = false
                 )
@@ -544,8 +544,8 @@ fun PhotoFrameAmbientMode(
         playlist = photoRepository.resolvePlaylist(settings)
     }
 
-    // Load current photo (or consume prefetched bitmap), prefetch next, and auto-advance every 18s
-    LaunchedEffect(playlist, currentIndex) {
+    // Load current photo (or consume prefetched bitmap), prefetch next, and auto-advance per user interval
+    LaunchedEffect(playlist, currentIndex, settings.photoFrameIntervalSeconds) {
         if (playlist.isEmpty()) {
             currentBitmap = null
             prefetchedPair = null
@@ -568,7 +568,7 @@ fun PhotoFrameAmbientMode(
             prefetchedPair = if (nextBmp != null) nextIdx to nextBmp else null
         }
 
-        delay(18_000L)
+        delay(settings.photoFrameIntervalSeconds.coerceIn(10, 60) * 1_000L)
         if (playlist.isNotEmpty()) {
             currentIndex = (currentIndex + 1) % playlist.size
         }

@@ -124,6 +124,9 @@ class MainActivity : ComponentActivity() {
                 capabilities = capabilities,
                 appVersion = resolvedVersion,
                 isDreamMode = false,
+                onOpenExternalSettings = {
+                    startActivity(Intent(this, DreamSettingsActivity::class.java))
+                },
                 onRequestOverlayPermission = { UmbraSystemLaunchers.openOverlayPermission(this) },
                 onRequestWriteSettings = { UmbraSystemLaunchers.openWriteSettings(this) },
                 onRequestDndAccess = { UmbraSystemLaunchers.openDndAccess(this) },
@@ -166,6 +169,7 @@ class MainActivity : ComponentActivity() {
     override fun onResume() {
         super.onResume()
         hideSystemBars()
+        controller.preferences.refreshFromDisk()
         refreshCapabilities()
         controller.mediaBridge.start()
         controller.refreshContextData()

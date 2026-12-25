@@ -184,4 +184,100 @@ object UmbraIcons {
             drawRoundRect(color, Offset(barX, h * 0.22f), Size(w * 0.12f, h * 0.56f), CornerRadius(3f, 3f))
         }
     }
+
+    @Composable
+    fun BackArrow(color: Color, modifier: Modifier = Modifier, size: Dp = 20.dp) {
+        Canvas(modifier = modifier.size(size)) {
+            val w = this.size.width
+            val h = this.size.height
+            val sw = w * 0.11f
+            drawLine(color, Offset(w * 0.78f, h * 0.50f), Offset(w * 0.24f, h * 0.50f), sw, StrokeCap.Round)
+            drawLine(color, Offset(w * 0.48f, h * 0.24f), Offset(w * 0.22f, h * 0.50f), sw, StrokeCap.Round)
+            drawLine(color, Offset(w * 0.48f, h * 0.76f), Offset(w * 0.22f, h * 0.50f), sw, StrokeCap.Round)
+        }
+    }
+
+    @Composable
+    fun ChevronRight(color: Color, modifier: Modifier = Modifier, size: Dp = 18.dp) {
+        Canvas(modifier = modifier.size(size)) {
+            val w = this.size.width
+            val h = this.size.height
+            val sw = w * 0.12f
+            drawLine(color, Offset(w * 0.36f, h * 0.24f), Offset(w * 0.64f, h * 0.50f), sw, StrokeCap.Round)
+            drawLine(color, Offset(w * 0.64f, h * 0.50f), Offset(w * 0.36f, h * 0.76f), sw, StrokeCap.Round)
+        }
+    }
+
+    @Composable
+    fun ClockOutline(color: Color, modifier: Modifier = Modifier, size: Dp = 20.dp) {
+        Canvas(modifier = modifier.size(size)) {
+            val w = this.size.width
+            val c = Offset(w / 2f, w / 2f)
+            val sw = w * 0.10f
+            drawCircle(color, radius = w * 0.36f, center = c, style = Stroke(width = sw))
+            drawLine(color, c, Offset(c.x, c.y - w * 0.20f), sw, StrokeCap.Round)
+            drawLine(color, c, Offset(c.x + w * 0.15f, c.y + w * 0.08f), sw, StrokeCap.Round)
+        }
+    }
+
+    @Composable
+    fun Globe(color: Color, modifier: Modifier = Modifier, size: Dp = 20.dp) {
+        Canvas(modifier = modifier.size(size)) {
+            val w = this.size.width
+            val c = Offset(w / 2f, w / 2f)
+            val sw = w * 0.095f
+            drawCircle(color, radius = w * 0.36f, center = c, style = Stroke(width = sw))
+            drawLine(color, Offset(w * 0.16f, c.y), Offset(w * 0.84f, c.y), sw * 0.85f)
+            drawOval(
+                color = color,
+                topLeft = Offset(w * 0.33f, w * 0.14f),
+                size = Size(w * 0.34f, w * 0.72f),
+                style = Stroke(width = sw * 0.85f)
+            )
+        }
+    }
+
+    @Composable
+    fun PhotoFrameIcon(color: Color, modifier: Modifier = Modifier, size: Dp = 20.dp) {
+        Canvas(modifier = modifier.size(size)) {
+            val w = this.size.width
+            val h = this.size.height
+            val sw = w * 0.095f
+            drawRoundRect(
+                color = color,
+                topLeft = Offset(w * 0.14f, h * 0.18f),
+                size = Size(w * 0.72f, h * 0.64f),
+                cornerRadius = CornerRadius(w * 0.12f, w * 0.12f),
+                style = Stroke(width = sw)
+            )
+            drawCircle(color, radius = w * 0.07f, center = Offset(w * 0.34f, h * 0.38f))
+            val mountain = Path().apply {
+                moveTo(w * 0.22f, h * 0.72f)
+                lineTo(w * 0.44f, h * 0.50f)
+                lineTo(w * 0.58f, h * 0.63f)
+                lineTo(w * 0.69f, h * 0.52f)
+                lineTo(w * 0.78f, h * 0.72f)
+            }
+            drawPath(mountain, color = color, style = Stroke(width = sw, cap = StrokeCap.Round, join = StrokeJoin.Round))
+        }
+    }
+
+    @Composable
+    fun ShieldCheck(color: Color, modifier: Modifier = Modifier, size: Dp = 20.dp) {
+        Canvas(modifier = modifier.size(size)) {
+            val w = this.size.width
+            val h = this.size.height
+            val sw = w * 0.095f
+            val shield = Path().apply {
+                moveTo(w * 0.50f, h * 0.14f)
+                lineTo(w * 0.80f, h * 0.25f)
+                lineTo(w * 0.78f, h * 0.55f)
+                quadraticTo(w * 0.72f, h * 0.76f, w * 0.50f, h * 0.86f)
+                quadraticTo(w * 0.28f, h * 0.76f, w * 0.22f, h * 0.55f)
+                lineTo(w * 0.20f, h * 0.25f)
+                close()
+            }
+            drawPath(shield, color = color, style = Stroke(width = sw, join = StrokeJoin.Round))
+        }
+    }
 }

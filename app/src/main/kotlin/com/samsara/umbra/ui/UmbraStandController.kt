@@ -76,6 +76,9 @@ data class UmbraUiState(
             OutlineClockMode.ALWAYS -> true
             OutlineClockMode.OFF -> false
         }
+
+    val effectiveShowSeconds: Boolean
+        get() = settings.showSeconds && !(settings.autoHideSecondsInNightMode && isNightMode)
 }
 
 /**
@@ -116,8 +119,18 @@ class UmbraStandController(context: Context) {
     private var periodicDataJob: Job? = null
     private var attachedWindow: Window? = null
 
-    private val clockFlow: StateFlow<ClockSnapshot> = preferences.settings
-        .map { it.use24HourFormat to it.showSeconds }
+    private val clockFlow: StateFlow<ClockSnapshot> = combine(
+        preferences.settings,
+        sensorEngine.state
+    ) { settings, sensor ->
+        val isNight = when (settings.displayThemeMode) {
+            DisplayThemeMode.AUTO -> sensor.isDarkEnvironment
+            DisplayThemeMode.NIGHT -> true
+            DisplayThemeMode.DAY -> false
+        }
+        val tickSec = settings.showSeconds && !(settings.autoHideSecondsInNightMode && isNight)
+        settings.use24HourFormat to tickSec
+    }
         .distinctUntilChanged()
         .flatMapLatest { (use24, showSec) ->
             ClockEngine.observeClock(use24Hour = use24, tickSeconds = showSec)
@@ -292,6 +305,13 @@ class UmbraStandController(context: Context) {
         _isTorchActive.value = !_isTorchActive.value
         _isAutoSleeping.value = false
         resetAutoSleepTimer()
+    }
+
+    fun enterManualSleep() {
+        sleepJob?.cancel()
+        _isTorchActive.value = false
+        _isHudVisible.value = false
+        _isAutoSleeping.value = true
     }
 
     fun setTorchIntensity(intensity: Float) {

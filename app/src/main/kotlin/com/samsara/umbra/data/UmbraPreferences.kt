@@ -37,6 +37,13 @@ enum class RoomClockStyle(val label: String) {
     SEGMENTED("LED Segment")
 }
 
+enum class StartPage(val label: String, val pageIndex: Int) {
+    DASHBOARD("Dashboard", 0),
+    ROOM_CLOCK("Room Clock", 1),
+    WORLD_CLOCK("World Clock", 2),
+    PHOTO_FRAME("Photo Frame", 3)
+}
+
 enum class PhotoSourceMode(val label: String) {
     LOCAL_PHOTOS("Photos"),
     LOCAL_FOLDER("Folder"),
@@ -56,13 +63,17 @@ enum class PhotoMaskStyle(val label: String) {
 data class UmbraSettings(
     val nightPalette: NightAccentPalette = NightAccentPalette.CRIMSON,
     val displayThemeMode: DisplayThemeMode = DisplayThemeMode.AUTO,
+    val defaultStartPage: StartPage = StartPage.DASHBOARD,
     val use24HourFormat: Boolean = false,
     val showSeconds: Boolean = false,
+    val autoHideSecondsInNightMode: Boolean = true,
     val outlineClockMode: OutlineClockMode = OutlineClockMode.AUTO_AFTER_MIDNIGHT,
     val roomClockStyle: RoomClockStyle = RoomClockStyle.DIGITAL,
     val pixelShiftEnabled: Boolean = true,
     val breathingOpacityEnabled: Boolean = false,
     val autoSleepInDarkness: Boolean = false,
+    val doubleTapToSleepEnabled: Boolean = false,
+    val showCornerTorchButton: Boolean = true,
     val autoSleepTimeoutSeconds: Int = 45,
     val nightBrightnessOverride: Float = 0.02f,
     val autoLaunchOnDock: Boolean = false,
@@ -73,6 +84,7 @@ data class UmbraSettings(
     val weatherEnabled: Boolean = false,
     val photoSourceMode: PhotoSourceMode = PhotoSourceMode.LOCAL_PHOTOS,
     val photoMaskStyle: PhotoMaskStyle = PhotoMaskStyle.AUTO_CYCLE,
+    val photoFrameIntervalSeconds: Int = 18,
     val shufflePhotos: Boolean = true,
     val hidePhotoFrameInNightMode: Boolean = false,
     val photoUriStrings: List<String> = emptyList(),
@@ -117,8 +129,13 @@ class UmbraPreferences(context: Context) {
                 prefs.getString(KEY_DISPLAY_MODE, null),
                 DisplayThemeMode.AUTO
             ),
+            defaultStartPage = enumValueOrDefault(
+                prefs.getString(KEY_DEFAULT_START_PAGE, null),
+                StartPage.DASHBOARD
+            ),
             use24HourFormat = prefs.getBoolean(KEY_24_HOUR, false),
             showSeconds = prefs.getBoolean(KEY_SHOW_SECONDS, false),
+            autoHideSecondsInNightMode = prefs.getBoolean(KEY_AUTO_HIDE_NIGHT_SECONDS, true),
             outlineClockMode = enumValueOrDefault(
                 prefs.getString(KEY_OUTLINE_MODE, null),
                 OutlineClockMode.AUTO_AFTER_MIDNIGHT
@@ -130,6 +147,8 @@ class UmbraPreferences(context: Context) {
             pixelShiftEnabled = prefs.getBoolean(KEY_PIXEL_SHIFT, true),
             breathingOpacityEnabled = prefs.getBoolean(KEY_BREATHING, false),
             autoSleepInDarkness = prefs.getBoolean(KEY_AUTO_SLEEP, false),
+            doubleTapToSleepEnabled = prefs.getBoolean(KEY_DOUBLE_TAP_SLEEP, false),
+            showCornerTorchButton = prefs.getBoolean(KEY_SHOW_CORNER_TORCH, true),
             autoSleepTimeoutSeconds = prefs.getInt(KEY_AUTO_SLEEP_TIMEOUT, 45),
             nightBrightnessOverride = prefs.getFloat(KEY_NIGHT_BRIGHTNESS, 0.02f).coerceIn(0.01f, 0.10f),
             autoLaunchOnDock = prefs.getBoolean(KEY_AUTO_LAUNCH_DOCK, false),
@@ -146,6 +165,7 @@ class UmbraPreferences(context: Context) {
                 prefs.getString(KEY_PHOTO_MASK_STYLE, null),
                 PhotoMaskStyle.AUTO_CYCLE
             ),
+            photoFrameIntervalSeconds = prefs.getInt(KEY_PHOTO_INTERVAL_SECONDS, 18).coerceIn(10, 60),
             shufflePhotos = prefs.getBoolean(KEY_SHUFFLE_PHOTOS, true),
             hidePhotoFrameInNightMode = prefs.getBoolean(KEY_HIDE_PHOTO_NIGHT, false),
             photoUriStrings = uriList,
@@ -175,13 +195,17 @@ class UmbraPreferences(context: Context) {
         prefs.edit()
             .putString(KEY_NIGHT_PALETTE, s.nightPalette.name)
             .putString(KEY_DISPLAY_MODE, s.displayThemeMode.name)
+            .putString(KEY_DEFAULT_START_PAGE, s.defaultStartPage.name)
             .putBoolean(KEY_24_HOUR, s.use24HourFormat)
             .putBoolean(KEY_SHOW_SECONDS, s.showSeconds)
+            .putBoolean(KEY_AUTO_HIDE_NIGHT_SECONDS, s.autoHideSecondsInNightMode)
             .putString(KEY_OUTLINE_MODE, s.outlineClockMode.name)
             .putString(KEY_ROOM_CLOCK_STYLE, s.roomClockStyle.name)
             .putBoolean(KEY_PIXEL_SHIFT, s.pixelShiftEnabled)
             .putBoolean(KEY_BREATHING, s.breathingOpacityEnabled)
             .putBoolean(KEY_AUTO_SLEEP, s.autoSleepInDarkness)
+            .putBoolean(KEY_DOUBLE_TAP_SLEEP, s.doubleTapToSleepEnabled)
+            .putBoolean(KEY_SHOW_CORNER_TORCH, s.showCornerTorchButton)
             .putInt(KEY_AUTO_SLEEP_TIMEOUT, s.autoSleepTimeoutSeconds)
             .putFloat(KEY_NIGHT_BRIGHTNESS, s.nightBrightnessOverride)
             .putBoolean(KEY_AUTO_LAUNCH_DOCK, s.autoLaunchOnDock)
@@ -192,6 +216,7 @@ class UmbraPreferences(context: Context) {
             .putBoolean(KEY_WEATHER_ENABLED, s.weatherEnabled)
             .putString(KEY_PHOTO_SOURCE_MODE, s.photoSourceMode.name)
             .putString(KEY_PHOTO_MASK_STYLE, s.photoMaskStyle.name)
+            .putInt(KEY_PHOTO_INTERVAL_SECONDS, s.photoFrameIntervalSeconds)
             .putBoolean(KEY_SHUFFLE_PHOTOS, s.shufflePhotos)
             .putBoolean(KEY_HIDE_PHOTO_NIGHT, s.hidePhotoFrameInNightMode)
             .putString(KEY_PHOTO_URIS, s.photoUriStrings.joinToString("\n"))
@@ -230,13 +255,17 @@ class UmbraPreferences(context: Context) {
         private const val PREFS_NAME = "umbra_settings"
         private const val KEY_NIGHT_PALETTE = "night_palette"
         private const val KEY_DISPLAY_MODE = "display_mode"
+        private const val KEY_DEFAULT_START_PAGE = "default_start_page"
         private const val KEY_24_HOUR = "use_24_hour"
         private const val KEY_SHOW_SECONDS = "show_seconds"
+        private const val KEY_AUTO_HIDE_NIGHT_SECONDS = "auto_hide_night_seconds"
         private const val KEY_OUTLINE_MODE = "outline_mode"
         private const val KEY_ROOM_CLOCK_STYLE = "room_clock_style"
         private const val KEY_PIXEL_SHIFT = "pixel_shift"
         private const val KEY_BREATHING = "breathing_opacity"
         private const val KEY_AUTO_SLEEP = "auto_sleep_dark"
+        private const val KEY_DOUBLE_TAP_SLEEP = "double_tap_sleep"
+        private const val KEY_SHOW_CORNER_TORCH = "show_corner_torch"
         private const val KEY_AUTO_SLEEP_TIMEOUT = "auto_sleep_timeout"
         private const val KEY_NIGHT_BRIGHTNESS = "night_brightness"
         private const val KEY_AUTO_LAUNCH_DOCK = "auto_launch_dock"
@@ -247,6 +276,7 @@ class UmbraPreferences(context: Context) {
         private const val KEY_WEATHER_ENABLED = "weather_enabled"
         private const val KEY_PHOTO_SOURCE_MODE = "photo_source_mode"
         private const val KEY_PHOTO_MASK_STYLE = "photo_mask_style"
+        private const val KEY_PHOTO_INTERVAL_SECONDS = "photo_interval_seconds"
         private const val KEY_SHUFFLE_PHOTOS = "shuffle_photos"
         private const val KEY_HIDE_PHOTO_NIGHT = "hide_photo_night"
         private const val KEY_PHOTO_URIS = "photo_uris"
